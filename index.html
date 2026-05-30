@@ -1,0 +1,2020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Euclid's Elements</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: #e8d5a3;
+    color: #2c1810;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  header {
+    background: #2c1810;
+    color: #f5e6c8;
+    padding: 12px 24px;
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    border-bottom: 3px solid #8b5e3c;
+    flex-shrink: 0;
+  }
+
+  header h1 {
+    font-size: 1.6rem;
+    font-weight: normal;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  header span {
+    font-size: 1rem;
+    color: #c4a882;
+    font-style: italic;
+  }
+
+  .main {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* Left sidebar: proposition list */
+  .sidebar {
+    width: 200px;
+    background: #d4b896;
+    border-right: 2px solid #8b5e3c;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+
+  .sidebar-title {
+    padding: 10px 14px 6px;
+    font-size: 0.82rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #6b3a2a;
+    border-bottom: 1px solid #8b5e3c;
+  }
+
+  .prop-item {
+    padding: 9px 14px;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(139,94,60,0.3);
+    transition: background 0.15s;
+  }
+
+  .prop-item:hover { background: #c4a882; }
+
+  .prop-item.active {
+    background: #2c1810;
+    color: #f5e6c8;
+  }
+
+  .prop-item .prop-num {
+    font-size: 0.82rem;
+    letter-spacing: 0.1em;
+    opacity: 0.7;
+    display: block;
+  }
+
+  .prop-item .prop-short {
+    font-size: 0.9rem;
+    line-height: 1.3;
+  }
+
+  /* Center: canvas */
+  .canvas-area {
+    flex: 1;
+    display: flex;
+    align-items: stretch;
+    justify-content: stretch;
+    background: #f5e6c8;
+    position: relative;
+    overflow: hidden;
+    cursor: grab;
+  }
+
+  .canvas-area.panning { cursor: grabbing; }
+
+  .canvas-area::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(139,94,60,0.08) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(139,94,60,0.08) 40px);
+    pointer-events: none;
+  }
+
+  #geo-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Right panel: description */
+  .desc-panel {
+    width: 260px;
+    background: #d4b896;
+    border-left: 2px solid #8b5e3c;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .prop-statement {
+    padding: 16px;
+    border-bottom: 1px solid #8b5e3c;
+    flex-shrink: 0;
+  }
+
+  .prop-statement .prop-label {
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #6b3a2a;
+    margin-bottom: 4px;
+  }
+
+  .prop-statement h2 {
+    font-size: 1.05rem;
+    font-weight: normal;
+    line-height: 1.4;
+    color: #2c1810;
+    margin-bottom: 8px;
+  }
+
+  .prop-statement .euclid-quote {
+    font-size: 0.9rem;
+    font-style: italic;
+    color: #5a3020;
+    line-height: 1.5;
+    border-left: 2px solid #8b5e3c;
+    padding-left: 8px;
+  }
+
+  .steps-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 16px;
+  }
+
+  .step-entry {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+    opacity: 0.35;
+    transition: opacity 0.3s;
+  }
+
+  .step-entry.revealed { opacity: 1; }
+  .step-entry.current { opacity: 1; }
+
+  .step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #8b5e3c;
+    color: #f5e6c8;
+    font-size: 0.78rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .step-entry.current .step-num {
+    background: #2c1810;
+  }
+
+  .step-text {
+    font-size: 0.95rem;
+    line-height: 1.45;
+    color: #2c1810;
+  }
+
+  /* Bottom: navigation */
+  .nav-bar {
+    background: #2c1810;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    border-top: 3px solid #8b5e3c;
+  }
+
+  .nav-btn {
+    background: transparent;
+    border: 1px solid #8b5e3c;
+    color: #f5e6c8;
+    padding: 7px 20px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+    letter-spacing: 0.08em;
+    transition: background 0.15s;
+  }
+
+  .nav-btn:hover:not(:disabled) { background: #4a2818; }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+  .nav-btn.primary {
+    background: #8b5e3c;
+    border-color: #c4a882;
+    padding: 8px 28px;
+    font-size: 1rem;
+  }
+
+  .nav-btn.primary:hover:not(:disabled) { background: #a06b44; }
+
+  .step-indicator {
+    color: #c4a882;
+    font-size: 0.9rem;
+    letter-spacing: 0.1em;
+    text-align: center;
+    min-width: 130px;
+  }
+
+  .step-indicator .big {
+    display: block;
+    font-size: 1.15rem;
+    color: #f5e6c8;
+    margin-bottom: 2px;
+  }
+
+  .zoom-hint {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.75rem;
+    color: rgba(44,24,16,0.4);
+    font-style: italic;
+    pointer-events: none;
+    letter-spacing: 0.05em;
+  }
+
+  /* SVG animation */
+  .geo-elem {
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+
+  .geo-elem.show { opacity: 1; }
+
+  .point-label {
+    font-family: 'Georgia', serif;
+    font-style: italic;
+    font-size: 18px;
+    fill: #2c1810;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Euclid's Elements</h1>
+  <span>Book I — Visual Constructions</span>
+</header>
+
+<div class="main">
+  <div class="sidebar">
+    <div class="sidebar-title">Propositions</div>
+    <div id="prop-list"></div>
+  </div>
+
+  <div class="canvas-area" id="canvas-area">
+    <div class="zoom-hint">scroll to zoom · drag to pan · double-click to reset</div>
+    <svg id="geo-svg" viewBox="0 0 500 440" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <!-- Parchment texture -->
+      <defs>
+        <filter id="roughen">
+          <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" result="noise"/>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.2" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+        <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L6,3 z" fill="#2c1810"/>
+        </marker>
+      </defs>
+      <g id="geo-layer">
+        <g id="layer-circles"></g>
+        <g id="layer-lines"></g>
+        <g id="layer-points"></g>
+        <g id="layer-labels"></g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="desc-panel">
+    <div class="prop-statement">
+      <div class="prop-label" id="prop-label">Proposition I.1</div>
+      <h2 id="prop-title"></h2>
+      <p class="euclid-quote" id="prop-quote"></p>
+    </div>
+    <div class="steps-list" id="steps-list"></div>
+  </div>
+</div>
+
+<div class="nav-bar">
+  <button class="nav-btn" id="btn-prev-prop">← Prev</button>
+  <div style="display:flex;align-items:center;gap:16px;">
+    <button class="nav-btn" id="btn-prev-step">‹ Back</button>
+    <div class="step-indicator">
+      <span class="big" id="ind-prop">I.1</span>
+      <span id="ind-step">Step 1 of 6</span>
+    </div>
+    <button class="nav-btn primary" id="btn-next-step">Next Step ›</button>
+  </div>
+  <button class="nav-btn" id="btn-next-prop">Next →</button>
+</div>
+
+<script>
+// ─── Geometry helpers ────────────────────────────────────────────────────────
+
+function pt(x, y) { return { x, y }; }
+
+function midpoint(a, b) { return pt((a.x+b.x)/2, (a.y+b.y)/2); }
+
+function dist(a, b) { return Math.hypot(b.x - a.x, b.y - a.y); }
+
+function circleIntersect(c1, r1, c2, r2) {
+  // Returns two intersection points of two circles
+  const d = dist(c1, c2);
+  const a = (r1*r1 - r2*r2 + d*d) / (2*d);
+  const h = Math.sqrt(Math.max(0, r1*r1 - a*a));
+  const mx = c1.x + a*(c2.x - c1.x)/d;
+  const my = c1.y + a*(c2.y - c1.y)/d;
+  const dx = h*(c2.y - c1.y)/d;
+  const dy = h*(c2.x - c1.x)/d;
+  return [pt(mx+dx, my-dy), pt(mx-dx, my+dy)];
+}
+
+function lineIntersect(p1, p2, p3, p4) {
+  const d = (p1.x-p2.x)*(p3.y-p4.y) - (p1.y-p2.y)*(p3.x-p4.x);
+  if (Math.abs(d) < 1e-10) return null;
+  const t = ((p1.x-p3.x)*(p3.y-p4.y) - (p1.y-p3.y)*(p3.x-p4.x)) / d;
+  return pt(p1.x + t*(p2.x-p1.x), p1.y + t*(p2.y-p1.y));
+}
+
+function angle(center, p) {
+  return Math.atan2(p.y - center.y, p.x - center.x) * 180 / Math.PI;
+}
+
+function extendLine(from, to, extra) {
+  const d = dist(from, to);
+  const scale = (d + extra) / d;
+  return pt(from.x + (to.x - from.x)*scale, from.y + (to.y - from.y)*scale);
+}
+
+// ─── SVG builders ─────────────────────────────────────────────────────────────
+
+function mkLine(x1,y1,x2,y2, cls='') {
+  const el = document.createElementNS('http://www.w3.org/2000/svg','line');
+  el.setAttribute('x1',x1); el.setAttribute('y1',y1);
+  el.setAttribute('x2',x2); el.setAttribute('y2',y2);
+  el.setAttribute('stroke','#2c1810');
+  el.setAttribute('stroke-width','1.8');
+  el.setAttribute('stroke-linecap','round');
+  el.dataset.geoLayer = 'lines';
+  el.classList.add('geo-elem', ...cls.split(' ').filter(Boolean));
+  return el;
+}
+
+function mkCircle(cx,cy,r, cls='') {
+  const el = document.createElementNS('http://www.w3.org/2000/svg','circle');
+  el.setAttribute('cx',cx); el.setAttribute('cy',cy); el.setAttribute('r',r);
+  el.setAttribute('stroke','#8b5e3c');
+  el.setAttribute('stroke-width','1');
+  el.setAttribute('fill','none');
+  el.setAttribute('filter','url(#roughen)');
+  el.dataset.geoLayer = 'circles';
+  el.classList.add('geo-elem', ...cls.split(' ').filter(Boolean));
+  return el;
+}
+
+function mkArc(cx,cy,r, startDeg, endDeg, cls='') {
+  const start = { x: cx + r*Math.cos(startDeg*Math.PI/180), y: cy + r*Math.sin(startDeg*Math.PI/180) };
+  const end   = { x: cx + r*Math.cos(endDeg*Math.PI/180),   y: cy + r*Math.sin(endDeg*Math.PI/180) };
+  let sweep = endDeg - startDeg;
+  if (sweep < 0) sweep += 360;
+  const large = sweep > 180 ? 1 : 0;
+  const d = `M ${start.x} ${start.y} A ${r} ${r} 0 ${large} 1 ${end.x} ${end.y}`;
+  const el = document.createElementNS('http://www.w3.org/2000/svg','path');
+  el.setAttribute('d', d);
+  el.setAttribute('stroke','#8b5e3c');
+  el.setAttribute('stroke-width','1');
+  el.setAttribute('fill','none');
+  el.setAttribute('filter','url(#roughen)');
+  el.dataset.geoLayer = 'circles';
+  el.classList.add('geo-elem', ...cls.split(' ').filter(Boolean));
+  return el;
+}
+
+function mkPoint(x,y) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg','circle');
+  el.setAttribute('cx',x); el.setAttribute('cy',y); el.setAttribute('r','3');
+  el.setAttribute('fill','#2c1810');
+  el.dataset.geoLayer = 'points';
+  el.classList.add('geo-elem');
+  return el;
+}
+
+function mkLabel(x,y,text,dx=8,dy=-6) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg','text');
+  el.setAttribute('x',x+dx); el.setAttribute('y',y+dy);
+  el.setAttribute('class','point-label geo-elem');
+  el.dataset.geoLayer = 'labels';
+  el.textContent = text;
+  return el;
+}
+
+function mkText(x,y,text,size=15) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg','text');
+  el.setAttribute('x',x); el.setAttribute('y',y);
+  el.setAttribute('text-anchor','middle');
+  el.setAttribute('font-family','Georgia, serif');
+  el.setAttribute('font-style','italic');
+  el.setAttribute('font-size',size);
+  el.setAttribute('fill','#5a3020');
+  el.dataset.geoLayer = 'labels';
+  el.classList.add('geo-elem');
+  el.textContent = text;
+  return el;
+}
+
+function mkDashedLine(x1,y1,x2,y2) {
+  const el = mkLine(x1,y1,x2,y2);
+  el.setAttribute('stroke-dasharray','5 4');
+  el.setAttribute('stroke','#8b5e3c');
+  el.setAttribute('stroke-width','1');
+  return el;
+}
+
+function mkAngleMark(cx,cy,r,a1deg,a2deg) {
+  return mkArc(cx,cy,r,a1deg,a2deg,'angle-mark');
+}
+
+function mkPolygon(pts, fill='rgba(139,94,60,0.18)') {
+  const el = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+  el.setAttribute('points', pts.map(p=>`${p.x},${p.y}`).join(' '));
+  el.setAttribute('fill', fill);
+  el.setAttribute('stroke','none');
+  el.dataset.geoLayer = 'circles';
+  el.classList.add('geo-elem');
+  return el;
+}
+
+function mkRightAngle(vertex, toward1, toward2, size=12) {
+  const d1=dist(vertex,toward1), d2=dist(vertex,toward2);
+  const u1x=(toward1.x-vertex.x)/d1*size, u1y=(toward1.y-vertex.y)/d1*size;
+  const u2x=(toward2.x-vertex.x)/d2*size, u2y=(toward2.y-vertex.y)/d2*size;
+  const p1=pt(vertex.x+u1x,vertex.y+u1y);
+  const p2=pt(vertex.x+u1x+u2x,vertex.y+u1y+u2y);
+  const p3=pt(vertex.x+u2x,vertex.y+u2y);
+  const el=document.createElementNS('http://www.w3.org/2000/svg','path');
+  el.setAttribute('d',`M ${p1.x} ${p1.y} L ${p2.x} ${p2.y} L ${p3.x} ${p3.y}`);
+  el.setAttribute('stroke','#2c1810'); el.setAttribute('stroke-width','1.3');
+  el.setAttribute('fill','none');
+  el.dataset.geoLayer = 'lines';
+  el.classList.add('geo-elem');
+  return el;
+}
+
+function parallelPoint(from, lineP1, lineP2, d) {
+  const len = dist(lineP1,lineP2);
+  const ux=(lineP2.x-lineP1.x)/len, uy=(lineP2.y-lineP1.y)/len;
+  return pt(from.x+ux*d, from.y+uy*d);
+}
+
+// ─── Proposition definitions ───────────────────────────────────────────────
+
+const PROPS = [];
+
+// ─── Prop I.1: Equilateral triangle ──────────────────────────────────────────
+{
+  const A = pt(150, 280), B = pt(350, 280);
+  const r = dist(A, B);
+  const [C] = circleIntersect(A, r, B, r);
+
+  PROPS.push({
+    num: 'I.1',
+    short: 'Equilateral Triangle',
+    title: 'To construct an equilateral triangle on a given finite straight line.',
+    quote: 'Let AB be the given finite straight line. It is required to construct an equilateral triangle on the straight line AB.',
+    steps: [
+      {
+        caption: 'Given: line segment AB.',
+        draw: [
+          mkPoint(A.x,A.y), mkLabel(A.x,A.y,'A',-16,-6),
+          mkPoint(B.x,B.y), mkLabel(B.x,B.y,'B',8,-6),
+          mkLine(A.x,A.y,B.x,B.y),
+        ]
+      },
+      {
+        caption: 'Draw circle with center A, radius AB.',
+        draw: [mkCircle(A.x,A.y,r)]
+      },
+      {
+        caption: 'Draw circle with center B, radius BA.',
+        draw: [mkCircle(B.x,B.y,r)]
+      },
+      {
+        caption: 'Mark point C where the circles intersect.',
+        draw: [mkPoint(C.x,C.y), mkLabel(C.x,C.y,'C',6,-6)]
+      },
+      {
+        caption: 'Draw line segments CA and CB.',
+        draw: [mkLine(A.x,A.y,C.x,C.y), mkLine(B.x,B.y,C.x,C.y)]
+      },
+      {
+        caption: 'ABC is equilateral: all sides equal AB by construction.',
+        draw: [
+          mkText(250,360,'AB = BC = CA',12)
+        ]
+      },
+    ]
+  });
+}
+
+// ─── Prop I.2: Place a line equal to a given line at a given point ────────────
+{
+  const A = pt(200, 300), B = pt(300, 260), C = pt(360, 320);
+  const r_bc = dist(B, C);
+  // Construct equilateral triangle DAB where D is the "helper"
+  const r_ab = dist(A, B);
+  const [D] = circleIntersect(A, r_ab, B, r_ab);
+  // Extend DA and DB
+  const extDA = extendLine(D, A, r_ab + r_bc + 50);
+  const extDB = extendLine(D, B, r_ab + r_bc + 50);
+  // Circle center B radius BC intersects DB extended
+  // Point G is on DB extended at distance BC from B
+  const dDB = dist(D, B);
+  const G = pt(D.x + (B.x-D.x)/dDB*(dDB+r_bc), D.y + (B.y-D.y)/dDB*(dDB+r_bc));
+  // Circle center D radius DG intersects DA extended
+  const r_dg = dist(D, G);
+  const dDA = dist(D, A);
+  const L = pt(D.x + (A.x-D.x)/dDA*(r_dg), D.y + (A.y-D.y)/dDA*(r_dg));
+
+  PROPS.push({
+    num: 'I.2',
+    short: 'Copy a Segment',
+    title: 'To place a straight line equal to a given straight line with one end at a given point.',
+    quote: 'Let A be the given point, and BC the given straight line. It is required to place a straight line equal to BC beginning at A.',
+    steps: [
+      {
+        caption: 'Given: point A and line segment BC.',
+        draw: [
+          mkPoint(A.x,A.y), mkLabel(A.x,A.y,'A',-16,-6),
+          mkPoint(B.x,B.y), mkLabel(B.x,B.y,'B',6,-10),
+          mkPoint(C.x,C.y), mkLabel(C.x,C.y,'C',6,-6),
+          mkLine(B.x,B.y,C.x,C.y),
+        ]
+      },
+      {
+        caption: 'Draw AB and construct equilateral triangle DAB (Prop. I.1).',
+        draw: [
+          mkLine(A.x,A.y,B.x,B.y),
+          mkPoint(D.x,D.y), mkLabel(D.x,D.y,'D',6,-6),
+          mkDashedLine(D.x,D.y,A.x,A.y),
+          mkDashedLine(D.x,D.y,B.x,B.y),
+        ]
+      },
+      {
+        caption: 'Extend DB beyond B. Draw circle center B, radius BC — it meets DB extended at G.',
+        draw: [
+          mkLine(D.x,D.y,extDB.x,extDB.y),
+          mkCircle(B.x,B.y,r_bc),
+          mkPoint(G.x,G.y), mkLabel(G.x,G.y,'G',6,-6),
+        ]
+      },
+      {
+        caption: 'Draw circle center D, radius DG — it meets DA extended at L.',
+        draw: [
+          mkLine(D.x,D.y,extDA.x,extDA.y),
+          mkCircle(D.x,D.y,r_dg),
+          mkPoint(L.x,L.y), mkLabel(L.x,L.y,'L',6,-6),
+        ]
+      },
+      {
+        caption: 'AL is the required segment: AL = BC.',
+        draw: [
+          mkLine(A.x,A.y,L.x,L.y),
+          mkText(250,390,'AL = BC',12),
+        ]
+      },
+    ]
+  });
+}
+
+// ─── Prop I.3: Cut off equal segment ─────────────────────────────────────────
+{
+  const A = pt(140, 250), B = pt(360, 250);
+  const C = pt(180, 320), D = pt(280, 320);
+  const r_cd = dist(C, D);
+  // Place equal to CD at A (simplified: just show circle cutting AB at E)
+  const E = pt(A.x + r_cd, A.y);
+
+  PROPS.push({
+    num: 'I.3',
+    short: 'Cut Off Equal Length',
+    title: 'To cut off from the greater of two unequal straight lines a part equal to the less.',
+    quote: 'Let AB and CD be the two given unequal straight lines, with AB the greater. It is required to cut off from AB a straight line equal to CD.',
+    steps: [
+      {
+        caption: 'Given: line segment AB (the greater) and CD (the less).',
+        draw: [
+          mkPoint(A.x,A.y), mkLabel(A.x,A.y,'A',-16,-6),
+          mkPoint(B.x,B.y), mkLabel(B.x,B.y,'B',8,-6),
+          mkLine(A.x,A.y,B.x,B.y),
+          mkPoint(C.x,C.y), mkLabel(C.x,C.y,'C',-16,14),
+          mkPoint(D.x,D.y), mkLabel(D.x,D.y,'D',8,14),
+          mkLine(C.x,C.y,D.x,D.y),
+        ]
+      },
+      {
+        caption: 'Use Prop. I.2 to place a length equal to CD starting at A. Draw the circle with center A, radius CD.',
+        draw: [mkCircle(A.x,A.y,r_cd)]
+      },
+      {
+        caption: 'The circle meets AB at point E — so AE = CD by construction.',
+        draw: [
+          mkPoint(E.x,E.y), mkLabel(E.x,E.y,'E',4,-12),
+        ]
+      },
+      {
+        caption: 'AE is the required segment, cut from AB equal to CD.',
+        draw: [
+          mkLine(A.x,A.y,E.x,E.y),
+          mkText(250,390,'AE = CD', 12),
+        ]
+      },
+    ]
+  });
+}
+
+// ─── Prop I.4: SAS Congruence ─────────────────────────────────────────────────
+{
+  const A1=pt(120,320), B1=pt(280,320), C1=pt(180,190);
+  const A2=pt(240,320), B2=pt(380,320), C2=pt(310,200);
+
+  PROPS.push({
+    num: 'I.4',
+    short: 'SAS Congruence',
+    title: 'If two triangles have two sides equal, and the included angles equal, then their bases are also equal.',
+    quote: 'If two triangles have the two sides equal to two sides respectively, and have the angles contained by the equal straight lines equal, then they also have the base equal to the base.',
+    steps: [
+      {
+        caption: 'Triangle ABC: with sides AB and AC given.',
+        draw: [
+          mkPoint(A1.x,A1.y), mkLabel(A1.x,A1.y,'A',-16,6),
+          mkPoint(B1.x,B1.y), mkLabel(B1.x,B1.y,'B',6,6),
+          mkPoint(C1.x,C1.y), mkLabel(C1.x,C1.y,'C',4,-8),
+          mkLine(A1.x,A1.y,B1.x,B1.y),
+          mkLine(A1.x,A1.y,C1.x,C1.y),
+          mkLine(B1.x,B1.y,C1.x,C1.y),
+        ]
+      },
+      {
+        caption: 'Triangle DEF: DE = AB, DF = AC, and angle D = angle A.',
+        draw: [
+          mkPoint(A2.x,A2.y), mkLabel(A2.x,A2.y,'D',-16,6),
+          mkPoint(B2.x,B2.y), mkLabel(B2.x,B2.y,'E',6,6),
+          mkPoint(C2.x,C2.y), mkLabel(C2.x,C2.y,'F',6,-8),
+          mkLine(A2.x,A2.y,B2.x,B2.y),
+          mkLine(A2.x,A2.y,C2.x,C2.y),
+          mkLine(B2.x,B2.y,C2.x,C2.y),
+        ]
+      },
+      {
+        caption: 'Mark equal sides: AB = DE and AC = DF.',
+        draw: [
+          mkText(200,355,'AB = DE',10),
+          mkText(148,248,'AC = DF',10),
+        ]
+      },
+      {
+        caption: 'Superimpose triangle ABC on DEF — A onto D, B onto E. Since AB = DE, B lands exactly on E.',
+        draw: [
+          mkDashedLine(A1.x,A1.y,A2.x,A2.y),
+          mkDashedLine(B1.x,B1.y,B2.x,B2.y),
+        ]
+      },
+      {
+        caption: 'Since angle A = angle D and AC = DF, point C also lands on F. Therefore BC = EF.',
+        draw: [
+          mkDashedLine(C1.x,C1.y,C2.x,C2.y),
+          mkText(310,380,'∴ BC = EF',12),
+        ]
+      },
+    ]
+  });
+}
+
+// ─── Prop I.5: Isosceles base angles equal ────────────────────────────────────
+{
+  const A=pt(250,160), B=pt(160,330), C=pt(340,330);
+  const r = dist(A, B);
+  // Extend AB and AC
+  const D = extendLine(A, B, 60);
+  const E = extendLine(A, C, 60);
+  // F on AC, G on AB so AF = AG (just a bit further)
+  const F = pt(A.x + 0.82*(C.x-A.x), A.y + 0.82*(C.y-A.y));
+  const G = pt(A.x + 0.82*(B.x-A.x), A.y + 0.82*(B.y-A.y));
+
+  PROPS.push({
+    num: 'I.5',
+    short: 'Isosceles Angles',
+    title: 'In isosceles triangles the base angles are equal.',
+    quote: 'In isosceles triangles the angles at the base equal one another, and, if the equal straight lines are produced further, the angles under the base equal one another.',
+    steps: [
+      {
+        caption: 'Isosceles triangle ABC with AB = AC.',
+        draw: [
+          mkPoint(A.x,A.y), mkLabel(A.x,A.y,'A',6,-10),
+          mkPoint(B.x,B.y), mkLabel(B.x,B.y,'B',-16,6),
+          mkPoint(C.x,C.y), mkLabel(C.x,C.y,'C',8,6),
+          mkLine(A.x,A.y,B.x,B.y),
+          mkLine(A.x,A.y,C.x,C.y),
+          mkLine(B.x,B.y,C.x,C.y),
+          mkText(250,140,'AB = AC',10),
+        ]
+      },
+      {
+        caption: 'Extend AB and AC beyond B and C to points D and E.',
+        draw: [
+          mkLine(A.x,A.y,D.x,D.y),
+          mkLine(A.x,A.y,E.x,E.y),
+          mkPoint(D.x,D.y), mkLabel(D.x,D.y,'D',-16,6),
+          mkPoint(E.x,E.y), mkLabel(E.x,E.y,'E',8,6),
+        ]
+      },
+      {
+        caption: 'Take F on AC and G on AB so that AF = AG (Prop. I.3).',
+        draw: [
+          mkPoint(F.x,F.y), mkLabel(F.x,F.y,'F',8,-6),
+          mkPoint(G.x,G.y), mkLabel(G.x,G.y,'G',-16,-6),
+        ]
+      },
+      {
+        caption: 'Triangles AFC and AGB are congruent by SAS: AF=AG, AC=AB, angle A shared.',
+        draw: [
+          mkDashedLine(B.x,B.y,F.x,F.y),
+          mkDashedLine(C.x,C.y,G.x,G.y),
+        ]
+      },
+      {
+        caption: 'From congruence: angle ABF = angle ACG. Therefore angle ABC = angle ACB.',
+        draw: [
+          mkText(250,390,'∴ ∠ABC = ∠ACB',12),
+          mkAngleMark(B.x,B.y,28,300,20),
+          mkAngleMark(C.x,C.y,28,160,260),
+        ]
+      },
+    ]
+  });
+}
+
+// ─── Prop I.6: Equal angles → equal sides ────────────────────────────────────
+{
+  const A=pt(250,160), B=pt(150,340), C=pt(350,340);
+
+  PROPS.push({
+    num: 'I.6',
+    short: 'Equal Angles → Sides',
+    title: 'If a triangle has two equal base angles, then the sides opposite them are equal.',
+    quote: 'If in a triangle two angles equal one another, then the sides opposite the equal angles also equal one another.',
+    steps: [
+      {
+        caption: 'Triangle ABC with angle ABC = angle ACB.',
+        draw: [
+          mkPoint(A.x,A.y), mkLabel(A.x,A.y,'A',4,-10),
+          mkPoint(B.x,B.y), mkLabel(B.x,B.y,'B',-16,6),
+          mkPoint(C.x,C.y), mkLabel(C.x,C.y,'C',8,6),
+          mkLine(A.x,A.y,B.x,B.y),
+          mkLine(A.x,A.y,C.x,C.y),
+          mkLine(B.x,B.y,C.x,C.y),
+          mkAngleMark(B.x,B.y,28,295,22),
+          mkAngleMark(C.x,C.y,28,158,262),
+        ]
+      },
+      {
+        caption: 'Suppose AB ≠ AC. Without loss of generality, assume AB > AC. Mark D on AB so DB = AC.',
+        draw: [
+          (() => { const D=pt(B.x+0.55*(A.x-B.x),B.y+0.55*(A.y-B.y)); const el=mkPoint(D.x,D.y); el.dataset.d=JSON.stringify(D); return el; })(),
+          (() => { const D=pt(B.x+0.55*(A.x-B.x),B.y+0.55*(A.y-B.y)); return mkLabel(D.x,D.y,'D',-16,0); })(),
+        ]
+      },
+      {
+        caption: 'Draw DC. Triangles DBC and ACB share BC, DB = AC, and angle B = angle C — SAS congruence.',
+        draw: [
+          (() => { const D=pt(B.x+0.55*(A.x-B.x),B.y+0.55*(A.y-B.y)); return mkDashedLine(D.x,D.y,C.x,C.y); })(),
+        ]
+      },
+      {
+        caption: 'But that would make triangle DBC congruent to ACB — a greater triangle equal to a lesser. Contradiction!',
+        draw: [
+          mkText(250,200,'Contradiction!',12),
+        ]
+      },
+      {
+        caption: 'Therefore our assumption was false. AB = AC.',
+        draw: [
+          mkText(250,390,'∴ AB = AC',12),
+        ]
+      },
+    ]
+  });
+}
+
+// ─── Prop I.7: Uniqueness of triangle ────────────────────────────────────────
+{
+  const A=pt(160,330), B=pt(340,330), C=pt(270,200);
+  const D=pt(240,170);
+
+  PROPS.push({
+    num: 'I.7',
+    short: 'Triangle Uniqueness',
+    title: 'On the same base, two triangles with equal pairs of sides cannot share a vertex on the same side.',
+    quote: 'On the same straight line there cannot be constructed two other straight lines equal to the same two straight lines and meeting at a different point on the same side.',
+    steps: [
+      {
+        caption: 'Base AB. Triangle ACB with AC and CB given.',
+        draw: [
+          mkPoint(A.x,A.y), mkLabel(A.x,A.y,'A',-16,6),
+          mkPoint(B.x,B.y), mkLabel(B.x,B.y,'B',8,6),
+          mkLine(A.x,A.y,B.x,B.y),
+          mkPoint(C.x,C.y), mkLabel(C.x,C.y,'C',8,-8),
+          mkLine(A.x,A.y,C.x,C.y),
+          mkLine(B.x,B.y,C.x,C.y),
+        ]
+      },
+      {
+        caption: 'Suppose a second point D (≠ C) gives AD = AC and BD = BC on the same side.',
+        draw: [
+          mkPoint(D.x,D.y), mkLabel(D.x,D.y,'D',8,-8),
+          mkDashedLine(A.x,A.y,D.x,D.y),
+          mkDashedLine(B.x,B.y,D.x,D.y),
+        ]
+      },
+      {
+        caption: 'Draw CD. Since AC = AD, triangle ACD is isosceles — angle ACD = angle ADC.',
+        draw: [
+          mkLine(C.x,C.y,D.x,D.y),
+          mkAngleMark(D.x,D.y,22, angle(D,C)-10, angle(D,A)+5),
+          mkAngleMark(C.x,C.y,22, angle(C,A)-5, angle(C,D)+10),
+        ]
+      },
+      {
+        caption: 'But BC = BD means triangle BCD is also isosceles — angle BCD = angle BDC.',
+        draw: [
+          mkAngleMark(D.x,D.y,14, angle(D,B)-10, angle(D,C)+10),
+          mkAngleMark(C.x,C.y,14, angle(C,D)-10, angle(C,B)+10),
+        ]
+      },
+      {
+        caption: 'Combining these, angle ACD vs. angle ADC leads to a contradiction. D cannot exist.',
+        draw: [
+          mkText(250,390,'∴ No such point D exists',11),
+        ]
+      },
+    ]
+  });
+}
+
+// ─── Prop I.8: SSS Congruence ─────────────────────────────────────────────────
+{
+  const A1=pt(130,310), B1=pt(270,310), C1=pt(185,195);
+  const A2=pt(250,310), B2=pt(380,310), C2=pt(300,200);
+
+  PROPS.push({
+    num: 'I.8',
+    short: 'SSS Congruence',
+    title: 'If two triangles have all three sides equal, then they also have all angles equal.',
+    quote: 'If two triangles have the two sides equal to two sides respectively, and also have the base equal to the base, then they also have equal the angles.',
+    steps: [
+      {
+        caption: 'Triangle ABC.',
+        draw: [
+          mkPoint(A1.x,A1.y), mkLabel(A1.x,A1.y,'A',-16,6),
+          mkPoint(B1.x,B1.y), mkLabel(B1.x,B1.y,'B',6,6),
+          mkPoint(C1.x,C1.y), mkLabel(C1.x,C1.y,'C',4,-8),
+          mkLine(A1.x,A1.y,B1.x,B1.y),
+          mkLine(A1.x,A1.y,C1.x,C1.y),
+          mkLine(B1.x,B1.y,C1.x,C1.y),
+        ]
+      },
+      {
+        caption: 'Triangle DEF with DE = AB, DF = AC, EF = BC.',
+        draw: [
+          mkPoint(A2.x,A2.y), mkLabel(A2.x,A2.y,'D',-16,6),
+          mkPoint(B2.x,B2.y), mkLabel(B2.x,B2.y,'E',6,6),
+          mkPoint(C2.x,C2.y), mkLabel(C2.x,C2.y,'F',4,-8),
+          mkLine(A2.x,A2.y,B2.x,B2.y),
+          mkLine(A2.x,A2.y,C2.x,C2.y),
+          mkLine(B2.x,B2.y,C2.x,C2.y),
+        ]
+      },
+      {
+        caption: 'Apply triangle ABC to DEF: place A on D, B on E. Since AB = DE, B lands on E.',
+        draw: [
+          mkDashedLine(A1.x,A1.y,A2.x,A2.y),
+          mkDashedLine(B1.x,B1.y,B2.x,B2.y),
+        ]
+      },
+      {
+        caption: 'C must land somewhere on the same side. By Prop. I.7, since AC = DF and BC = EF, C lands exactly on F.',
+        draw: [
+          mkDashedLine(C1.x,C1.y,C2.x,C2.y),
+        ]
+      },
+      {
+        caption: 'The triangles coincide completely — all angles are equal.',
+        draw: [
+          mkText(310,380,'∴ △ABC ≅ △DEF',12),
+        ]
+      },
+    ]
+  });
+}
+
+// ─── Prop I.9: Bisect an angle ────────────────────────────────────────────────
+{
+  const A=pt(250,350), B=pt(150,190), C=pt(360,200);
+  const r = 90;
+  // D on AB at dist r from A, E on AC at dist r from A
+  const dAB = dist(A,B);
+  const D = pt(A.x + r*(B.x-A.x)/dAB, A.y + r*(B.y-A.y)/dAB);
+  const dAC = dist(A,C);
+  const E = pt(A.x + r*(C.x-A.x)/dAC, A.y + r*(C.y-A.y)/dAC);
+  const rDE = dist(D,E);
+  const [F] = circleIntersect(D, rDE, E, rDE);
+
+  PROPS.push({
+    num: 'I.9',
+    short: 'Bisect an Angle',
+    title: 'To bisect a given rectilineal angle.',
+    quote: 'Let the angle BAC be the given rectilineal angle. It is required to bisect it.',
+    steps: [
+      {
+        caption: 'Given angle BAC.',
+        draw: [
+          mkPoint(A.x,A.y), mkLabel(A.x,A.y,'A',-16,6),
+          mkPoint(B.x,B.y), mkLabel(B.x,B.y,'B',-16,-6),
+          mkPoint(C.x,C.y), mkLabel(C.x,C.y,'C',8,-6),
+          mkLine(A.x,A.y,B.x,B.y),
+          mkLine(A.x,A.y,C.x,C.y),
+        ]
+      },
+      {
+        caption: 'Take D on AB at any distance. Mark E on AC with AE = AD (Prop. I.3).',
+        draw: [
+          mkPoint(D.x,D.y), mkLabel(D.x,D.y,'D',-16,-4),
+          mkPoint(E.x,E.y), mkLabel(E.x,E.y,'E',8,-4),
+          mkCircle(A.x,A.y,r),
+        ]
+      },
+      {
+        caption: 'Construct equilateral triangle DEF on DE (Prop. I.1) — find F above DE.',
+        draw: [
+          mkLine(D.x,D.y,E.x,E.y),
+          mkArc(D.x,D.y,rDE, angle(D,E)-60, angle(D,E)+60),
+          mkArc(E.x,E.y,rDE, angle(E,D)-60, angle(E,D)+60),
+          mkPoint(F.x,F.y), mkLabel(F.x,F.y,'F',6,-8),
+        ]
+      },
+      {
+        caption: 'Draw AF.',
+        draw: [mkLine(A.x,A.y,F.x,F.y)]
+      },
+      {
+        caption: 'Triangles ADF and AEF are congruent (SSS: AD=AE, DF=EF, AF=AF). So AF bisects angle BAC.',
+        draw: [
+          mkText(250,400,'∴ AF bisects ∠BAC',12),
+          mkAngleMark(A.x,A.y,30, angle(A,B)+2, angle(A,F)-2),
+          mkAngleMark(A.x,A.y,38, angle(A,F)+2, angle(A,C)-2),
+        ]
+      },
+    ]
+  });
+}
+
+// ─── Prop I.10: Bisect a segment ──────────────────────────────────────────────
+{
+  const A=pt(150,280), B=pt(350,280);
+  const r = dist(A,B) * 0.6;
+  const [C, C2] = circleIntersect(A, r, B, r);
+  const M = midpoint(A, B);
+
+  PROPS.push({
+    num: 'I.10',
+    short: 'Bisect a Segment',
+    title: 'To bisect a given finite straight line.',
+    quote: 'Let AB be the given finite straight line. It is required to bisect the finite straight line AB.',
+    steps: [
+      {
+        caption: 'Given: line segment AB.',
+        draw: [
+          mkPoint(A.x,A.y), mkLabel(A.x,A.y,'A',-16,-6),
+          mkPoint(B.x,B.y), mkLabel(B.x,B.y,'B',8,-6),
+          mkLine(A.x,A.y,B.x,B.y),
+        ]
+      },
+      {
+        caption: 'Construct equilateral triangle ABC on AB (Prop. I.1).',
+        draw: [
+          mkCircle(A.x,A.y,dist(A,B)),
+          mkCircle(B.x,B.y,dist(A,B)),
+          mkPoint(C.x,C.y), mkLabel(C.x,C.y,'C',6,-8),
+          mkLine(A.x,A.y,C.x,C.y),
+          mkLine(B.x,B.y,C.x,C.y),
+        ]
+      },
+      {
+        caption: 'Bisect angle ACB using Prop. I.9 — draw the angle bisector from C.',
+        draw: [
+          mkLine(C.x,C.y, M.x, M.y + 30),
+        ]
+      },
+      {
+        caption: 'The bisector meets AB at its midpoint D.',
+        draw: [
+          mkLine(C.x,C.y, M.x, M.y),
+          mkPoint(M.x,M.y), mkLabel(M.x,M.y,'D',6,14),
+        ]
+      },
+      {
+        caption: 'Triangles ACD and BCD are congruent (SAS) — so AD = DB. D bisects AB.',
+        draw: [
+          mkText(250,390,'∴ AD = DB',12),
+        ]
+      },
+    ]
+  });
+}
+
+// ─── Prop I.11: Erect perpendicular from a point on a line ───────────────────
+{
+  const A=pt(80,300),B=pt(420,300),C=pt(250,300);
+  const D=pt(170,300),E=pt(330,300);
+  const r=dist(D,E);
+  const [F]=circleIntersect(D,r,E,r);
+  PROPS.push({num:'I.11',short:'Erect Perpendicular',
+    title:'To draw a straight line at right angles to a given straight line from a given point on it.',
+    quote:'Let AB be the given straight line and C the given point on it. It is required to draw from C a straight line at right angles to AB.',
+    steps:[
+      {caption:'Given: straight line AB with point C on it.',
+       draw:[mkLine(A.x,A.y,B.x,B.y),mkPoint(A.x,A.y),mkLabel(A.x,A.y,'A',-16,-6),mkPoint(B.x,B.y),mkLabel(B.x,B.y,'B',8,-6),mkPoint(C.x,C.y),mkLabel(C.x,C.y,'C',4,-14)]},
+      {caption:'Mark D and E on AB equidistant from C.',
+       draw:[mkPoint(D.x,D.y),mkLabel(D.x,D.y,'D',-4,16),mkPoint(E.x,E.y),mkLabel(E.x,E.y,'E',-4,16)]},
+      {caption:'Construct equilateral triangle DEF above AB (Prop. I.1).',
+       draw:[mkCircle(D.x,D.y,r),mkCircle(E.x,E.y,r),mkLine(D.x,D.y,F.x,F.y),mkLine(E.x,E.y,F.x,F.y),mkPoint(F.x,F.y),mkLabel(F.x,F.y,'F',6,-8)]},
+      {caption:'Draw CF. It is perpendicular to AB.',
+       draw:[mkLine(C.x,C.y,F.x,F.y),mkRightAngle(C,D,F)]},
+    ]});
+}
+
+// ─── Prop I.12: Drop perpendicular from external point ────────────────────────
+{
+  const A=pt(70,360),B=pt(430,360),C=pt(300,145);
+  const r=240, cy=360, ey=145;
+  const dxv=Math.sqrt(r*r-Math.pow(cy-ey,2));
+  const G=pt(C.x-dxv,cy),H=pt(C.x+dxv,cy),M=midpoint(G,H);
+  PROPS.push({num:'I.12',short:'Drop Perpendicular',
+    title:'To draw a straight line perpendicular to a given straight line from a given external point.',
+    quote:'Let AB be the given infinite straight line, and C the given point not on it. It is required to draw from C a straight line perpendicular to AB.',
+    steps:[
+      {caption:'Given: line AB and external point C.',
+       draw:[mkLine(A.x,A.y,B.x,B.y),mkPoint(A.x,A.y),mkLabel(A.x,A.y,'A',-16,-6),mkPoint(B.x,B.y),mkLabel(B.x,B.y,'B',8,-6),mkPoint(C.x,C.y),mkLabel(C.x,C.y,'C',6,-8)]},
+      {caption:'Draw a circle with center C that cuts AB at G and H.',
+       draw:[mkCircle(C.x,C.y,r),mkPoint(G.x,G.y),mkLabel(G.x,G.y,'G',-4,16),mkPoint(H.x,H.y),mkLabel(H.x,H.y,'H',-4,16)]},
+      {caption:'Find M, the midpoint of GH (Prop. I.10).',
+       draw:[mkPoint(M.x,M.y),mkLabel(M.x,M.y,'M',-4,16)]},
+      {caption:'Draw CM — it is perpendicular to AB.',
+       draw:[mkLine(C.x,C.y,M.x,M.y),mkRightAngle(M,G,C)]},
+    ]});
+}
+
+// ─── Prop I.13: Angles on one side of a line sum to two right angles ──────────
+{
+  const A=pt(70,290),B=pt(430,290);
+  const C=pt(250,290),D=pt(340,145);
+  const E=pt(C.x,C.y-85);
+  PROPS.push({num:'I.13',short:'Angles Sum to 180°',
+    title:'If a straight line stands on another, the angles it makes sum to two right angles.',
+    quote:'Let any straight line AB stand on straight line CD at B. The angles CBA and ABD are either two right angles, or together equal two right angles.',
+    steps:[
+      {caption:'Line CD stands on line AB at point C, forming two angles.',
+       draw:[mkLine(A.x,A.y,B.x,B.y),mkPoint(A.x,A.y),mkLabel(A.x,A.y,'A',-16,-6),mkPoint(B.x,B.y),mkLabel(B.x,B.y,'B',8,-6),mkLine(C.x,C.y,D.x,D.y),mkPoint(C.x,C.y),mkLabel(C.x,C.y,'C',-16,-6),mkPoint(D.x,D.y),mkLabel(D.x,D.y,'D',6,-8)]},
+      {caption:'Angle ACD (left arc) and angle DCB (right arc) are formed.',
+       draw:[mkAngleMark(C.x,C.y,34,angle(C,A),angle(C,D)),mkAngleMark(C.x,C.y,42,angle(C,D),angle(C,B))]},
+      {caption:'Draw CE perpendicular to AB (Prop. I.11). Angles ACE and ECB are each 90°.',
+       draw:[mkLine(C.x,C.y,E.x,E.y),mkRightAngle(C,A,E)]},
+      {caption:'∠ACD + ∠DCB = ∠ACE + ∠ECB = 180°. They always sum to two right angles.',
+       draw:[mkText(250,400,'∠ACD + ∠DCB = 180°',14)]},
+    ]});
+}
+
+// ─── Prop I.14: Two rays making 180° form one straight line ───────────────────
+{
+  const A=pt(80,250),B=pt(250,250),C=pt(420,250),D=pt(340,130);
+  PROPS.push({num:'I.14',short:'Form a Straight Line',
+    title:'If two straight lines make adjacent angles with another line summing to two right angles, they are in one straight line.',
+    quote:'If with line AB, rays BC and BD not on the same side make angles ABC + ABD = 180°, then CBD is one straight line.',
+    steps:[
+      {caption:'Line AB. At B, ray BD goes upward.',
+       draw:[mkLine(A.x,A.y,B.x,B.y),mkPoint(A.x,A.y),mkLabel(A.x,A.y,'A',-16,-6),mkPoint(B.x,B.y),mkLabel(B.x,B.y,'B',-4,-14),mkLine(B.x,B.y,D.x,D.y),mkPoint(D.x,D.y),mkLabel(D.x,D.y,'D',6,-8)]},
+      {caption:'A second ray BC extends to the right of B.',
+       draw:[mkLine(B.x,B.y,C.x,C.y),mkPoint(C.x,C.y),mkLabel(C.x,C.y,'C',8,-6)]},
+      {caption:'Angles ABD and DBC together equal 180°.',
+       draw:[mkAngleMark(B.x,B.y,30,angle(B,A),angle(B,D)),mkAngleMark(B.x,B.y,38,angle(B,D),angle(B,C)),mkText(250,400,'∠ABD + ∠DBC = 180°',14)]},
+      {caption:'By Prop. I.13 (converse), A, B, C must be collinear — DBC is one straight line.',
+       draw:[mkText(250,200,'∴ A, B, C collinear',14)]},
+    ]});
+}
+
+// ─── Prop I.15: Vertical angles are equal ────────────────────────────────────
+{
+  const A=pt(90,160),B=pt(410,360),C=pt(410,155),D=pt(90,365);
+  const E=lineIntersect(A,B,C,D);
+  PROPS.push({num:'I.15',short:'Vertical Angles Equal',
+    title:'If two straight lines cut one another, the vertical angles are equal.',
+    quote:'Let two straight lines AB and CD cut one another at point E. The vertical angles AEC and DEB are equal; and AED and CEB are equal.',
+    steps:[
+      {caption:'Two straight lines AB and CD cross at E.',
+       draw:[mkLine(A.x,A.y,B.x,B.y),mkLine(C.x,C.y,D.x,D.y),mkPoint(A.x,A.y),mkLabel(A.x,A.y,'A',-16,-6),mkPoint(B.x,B.y),mkLabel(B.x,B.y,'B',8,-6),mkPoint(C.x,C.y),mkLabel(C.x,C.y,'C',8,-6),mkPoint(D.x,D.y),mkLabel(D.x,D.y,'D',-16,-6),mkPoint(E.x,E.y),mkLabel(E.x,E.y,'E',6,-8)]},
+      {caption:'Angle AEC (upper-left) and angle DEB (lower-right) are vertical angles.',
+       draw:[mkAngleMark(E.x,E.y,28,angle(E,A),angle(E,C)),mkAngleMark(E.x,E.y,28,angle(E,D),angle(E,B))]},
+      {caption:'∠AEC + ∠CEB = 180° (line AB). ∠DEB + ∠CEB = 180° (line CD). Therefore ∠AEC = ∠DEB.',
+       draw:[mkText(250,400,'∠AEC = ∠DEB',14)]},
+      {caption:'Similarly ∠AED = ∠CEB. All vertical angle pairs are equal.',
+       draw:[mkAngleMark(E.x,E.y,36,angle(E,C),angle(E,B)),mkAngleMark(E.x,E.y,36,angle(E,A),angle(E,D)),mkText(250,420,'∠AED = ∠CEB',14)]},
+    ]});
+}
+
+// ─── Prop I.16: Exterior angle > either remote interior ──────────────────────
+{
+  const A=pt(200,145),B=pt(100,345),C=pt(380,345);
+  const D=pt(470,345);
+  const E=midpoint(A,C);
+  const F=pt(2*E.x-B.x,2*E.y-B.y);
+  PROPS.push({num:'I.16',short:'Exterior Angle Theorem',
+    title:'In any triangle, an exterior angle is greater than either of the non-adjacent interior angles.',
+    quote:'Let ABC be a triangle, and let BC be extended to D. The exterior angle ACD is greater than either of the interior angles CBA and BAC.',
+    steps:[
+      {caption:'Triangle ABC with BC extended to D (exterior angle ACD).',
+       draw:[mkLine(B.x,B.y,D.x,D.y),mkLine(A.x,A.y,B.x,B.y),mkLine(A.x,A.y,C.x,C.y),mkPoint(A.x,A.y),mkLabel(A.x,A.y,'A',4,-10),mkPoint(B.x,B.y),mkLabel(B.x,B.y,'B',-16,6),mkPoint(C.x,C.y),mkLabel(C.x,C.y,'C',-4,-14),mkPoint(D.x,D.y),mkLabel(D.x,D.y,'D',8,6)]},
+      {caption:'Bisect AC at E; draw BE and extend to F so that EF = BE.',
+       draw:[mkPoint(E.x,E.y),mkLabel(E.x,E.y,'E',8,-6),mkLine(B.x,B.y,F.x,F.y),mkPoint(F.x,F.y),mkLabel(F.x,F.y,'F',8,-6)]},
+      {caption:'Triangles ABE and CFE are congruent (SAS: AE=CE, BE=FE, vertical angles). So ∠BAE = ∠FCE.',
+       draw:[mkLine(C.x,C.y,F.x,F.y),mkDashedLine(B.x,B.y,C.x,C.y)]},
+      {caption:'∠ACD > ∠FCE = ∠BAC. A similar argument shows ∠ACD > ∠ABC.',
+       draw:[mkAngleMark(C.x,C.y,30,angle(C,A),angle(C,D)),mkText(250,400,'∠ACD > ∠BAC and ∠ACD > ∠ABC',13)]},
+    ]});
+}
+
+// ─── Prop I.17: Any two angles of a triangle sum to less than 180° ────────────
+{
+  const A=pt(200,150),B=pt(100,350),C=pt(400,350);
+  const D=pt(480,350);
+  PROPS.push({num:'I.17',short:'Two Angles < 180°',
+    title:'In any triangle, two angles taken together are less than two right angles.',
+    quote:'Let ABC be a triangle. Any two of its angles taken together are less than two right angles.',
+    steps:[
+      {caption:'Triangle ABC.',
+       draw:[mkLine(A.x,A.y,B.x,B.y),mkLine(B.x,B.y,C.x,C.y),mkLine(A.x,A.y,C.x,C.y),mkPoint(A.x,A.y),mkLabel(A.x,A.y,'A',4,-10),mkPoint(B.x,B.y),mkLabel(B.x,B.y,'B',-16,6),mkPoint(C.x,C.y),mkLabel(C.x,C.y,'C',8,6)]},
+      {caption:'Extend BC to D. By Prop. I.16, the exterior ∠ACD > ∠ABC.',
+       draw:[mkLine(B.x,B.y,D.x,D.y),mkPoint(D.x,D.y),mkLabel(D.x,D.y,'D',8,6),mkAngleMark(C.x,C.y,28,angle(C,A),angle(C,D))]},
+      {caption:'Add ∠ACB to both sides: ∠ACD + ∠ACB > ∠ABC + ∠ACB.',
+       draw:[mkAngleMark(C.x,C.y,36,angle(C,B),angle(C,A))]},
+      {caption:'But ∠ACD + ∠ACB = 180° (straight line). Therefore ∠ABC + ∠ACB < 180°.',
+       draw:[mkText(250,400,'∠ABC + ∠BCA < 180°',14)]},
+    ]});
+}
+
+// ─── Prop I.18: Greater side subtends greater angle ───────────────────────────
+{
+  const A=pt(200,155),B=pt(100,350),C=pt(390,350);
+  const D=pt(A.x+0.55*(C.x-A.x),A.y+0.55*(C.y-A.y));
+  PROPS.push({num:'I.18',short:'Greater Side → Greater Angle',
+    title:'In any triangle, the greater side subtends the greater angle.',
+    quote:'Let ABC be a triangle having AC greater than AB. Then angle ABC is greater than angle ACB.',
+    steps:[
+      {caption:'Triangle ABC with AC > AB.',
+       draw:[mkLine(A.x,A.y,B.x,B.y),mkLine(B.x,B.y,C.x,C.y),mkLine(A.x,A.y,C.x,C.y),mkPoint(A.x,A.y),mkLabel(A.x,A.y,'A',4,-10),mkPoint(B.x,B.y),mkLabel(B.x,B.y,'B',-16,6),mkPoint(C.x,C.y),mkLabel(C.x,C.y,'C',8,6),mkText(300,230,'AC > AB',12)]},
+      {caption:'Cut AD = AB from AC (Prop. I.3). Draw BD.',
+       draw:[mkPoint(D.x,D.y),mkLabel(D.x,D.y,'D',8,-6),mkLine(B.x,B.y,D.x,D.y)]},
+      {caption:'Triangle ABD is isosceles (AB=AD), so ∠ABD = ∠ADB.',
+       draw:[mkAngleMark(D.x,D.y,22,angle(D,B),angle(D,C))]},
+      {caption:'∠ADB is exterior to triangle BDC, so ∠ADB > ∠DCB (Prop. I.16). Thus ∠ABC > ∠ACB.',
+       draw:[mkText(250,400,'∴ ∠ABC > ∠ACB',14)]},
+    ]});
+}
+
+// ─── Prop I.19: Greater angle subtended by greater side ──────────────────────
+{
+  const A=pt(200,155),B=pt(100,350),C=pt(390,350);
+  PROPS.push({num:'I.19',short:'Greater Angle → Greater Side',
+    title:'In any triangle, the greater angle is subtended by the greater side.',
+    quote:'Let ABC be a triangle having ∠ABC greater than ∠BCA. Then AC is greater than AB.',
+    steps:[
+      {caption:'Triangle ABC with ∠ABC > ∠ACB.',
+       draw:[mkLine(A.x,A.y,B.x,B.y),mkLine(B.x,B.y,C.x,C.y),mkLine(A.x,A.y,C.x,C.y),mkPoint(A.x,A.y),mkLabel(A.x,A.y,'A',4,-10),mkPoint(B.x,B.y),mkLabel(B.x,B.y,'B',-16,6),mkPoint(C.x,C.y),mkLabel(C.x,C.y,'C',8,6)]},
+      {caption:'∠ABC > ∠ACB is marked.',
+       draw:[mkAngleMark(B.x,B.y,30,angle(B,C),angle(B,A)),mkAngleMark(C.x,C.y,24,angle(C,B),angle(C,A))]},
+      {caption:'Suppose AC = AB or AC < AB. If equal, ∠ABC = ∠ACB (I.5) — contradicts hypothesis.',
+       draw:[mkText(250,220,'If AC = AB → contradiction',12)]},
+      {caption:'If AC < AB, then ∠ABC < ∠ACB by Prop. I.18 — also contradicts hypothesis. So AC > AB.',
+       draw:[mkText(250,400,'∴ AC > AB',14)]},
+    ]});
+}
+
+// ─── Prop I.20: Triangle inequality ──────────────────────────────────────────
+{
+  const A=pt(200,155),B=pt(100,350),C=pt(390,350);
+  const D=pt(A.x+2*(B.x-A.x)*0.5+0*(C.x-A.x),A.y);
+  const r_ac=dist(A,C);
+  const Dpt=extendLine(B,A,r_ac);
+  PROPS.push({num:'I.20',short:'Triangle Inequality',
+    title:'In any triangle, two sides taken together are greater than the remaining side.',
+    quote:'Let ABC be a triangle. BA + AC > BC; AB + BC > AC; BC + CA > AB.',
+    steps:[
+      {caption:'Triangle ABC.',
+       draw:[mkLine(A.x,A.y,B.x,B.y),mkLine(B.x,B.y,C.x,C.y),mkLine(A.x,A.y,C.x,C.y),mkPoint(A.x,A.y),mkLabel(A.x,A.y,'A',4,-10),mkPoint(B.x,B.y),mkLabel(B.x,B.y,'B',-16,6),mkPoint(C.x,C.y),mkLabel(C.x,C.y,'C',8,6)]},
+      {caption:'Extend BA beyond A to D so that DA = AC.',
+       draw:[mkLine(B.x,B.y,Dpt.x,Dpt.y),mkPoint(Dpt.x,Dpt.y),mkLabel(Dpt.x,Dpt.y,'D',4,-12),mkCircle(A.x,A.y,r_ac)]},
+      {caption:'Draw DC. Since DA = AC, triangle DAC is isosceles: ∠ACD = ∠ADC.',
+       draw:[mkLine(Dpt.x,Dpt.y,C.x,C.y),mkAngleMark(A.x,A.y,24,angle(A,C),angle(A,Dpt))]},
+      {caption:'∠BCD > ∠ACD = ∠ADC = ∠BDC. By Prop. I.19, BD > BC. But BD = BA + AD = BA + AC.',
+       draw:[mkText(250,400,'∴ BA + AC > BC',14)]},
+    ]});
+}
+
+// ─── Prop I.21: Internal lines less than sides ────────────────────────────────
+{
+  const A=pt(200,145),B=pt(90,355),C=pt(400,355);
+  const D=pt(270,280);
+  PROPS.push({num:'I.21',short:'Internal Lines < Sides',
+    title:'If two straight lines are constructed inside a triangle from the ends of the base, they are less than the other two sides but contain a greater angle.',
+    quote:'Let ABC be a triangle; from B and C let BD and CD meet at D inside the triangle. Then BD+DC < BA+AC, but ∠BDC > ∠BAC.',
+    steps:[
+      {caption:'Triangle ABC with interior point D.',
+       draw:[mkLine(A.x,A.y,B.x,B.y),mkLine(B.x,B.y,C.x,C.y),mkLine(A.x,A.y,C.x,C.y),mkPoint(A.x,A.y),mkLabel(A.x,A.y,'A',4,-10),mkPoint(B.x,B.y),mkLabel(B.x,B.y,'B',-16,6),mkPoint(C.x,C.y),mkLabel(C.x,C.y,'C',8,6),mkPoint(D.x,D.y),mkLabel(D.x,D.y,'D',8,-6)]},
+      {caption:'Draw BD and DC. Extend BD to meet AC at E.',
+       draw:[mkLine(B.x,B.y,D.x,D.y),mkLine(D.x,D.y,C.x,C.y)],},
+      {caption:'By triangle inequality on △BCE: BD+DE < BE+EC... through extensions, BD+DC < BA+AC.',
+       draw:[mkText(250,400,'BD + DC < BA + AC',14)]},
+      {caption:'Exterior angle ∠BDC > ∠DEC > ∠BAC — the inner angle is greater.',
+       draw:[mkAngleMark(D.x,D.y,26,angle(D,B),angle(D,C)),mkAngleMark(A.x,A.y,24,angle(A,B),angle(A,C)),mkText(250,420,'∠BDC > ∠BAC',14)]},
+    ]});
+}
+
+// ─── Prop I.22: Construct triangle from three segments ────────────────────────
+{
+  const seg1=80,seg2=110,seg3=130;
+  const base_y=340;
+  const A=pt(100,base_y),B=pt(A.x+seg3,base_y);
+  const [C]=circleIntersect(A,seg2,B,seg1);
+  PROPS.push({num:'I.22',short:'Construct a Triangle',
+    title:'To construct a triangle from three straight lines equal to three given straight lines (any two of which sum to more than the third).',
+    quote:'Let A, B, C be the three given straight lines. It is required to construct a triangle from these.',
+    steps:[
+      {caption:'Three given segments: lengths a (short), b (medium), c (long), shown below.',
+       draw:[mkLine(100,390,100+seg1,390),mkPoint(100,390),mkLabel(100,390,'a',seg1+4,-4),mkLine(220,390,220+seg2,390),mkPoint(220,390),mkLabel(220,390,'b',seg2+4,-4),mkLine(360,390,360+seg3,390),mkPoint(360,390),mkLabel(360,390,'c',seg3+4,-4)]},
+      {caption:'Place the longest segment as base AB.',
+       draw:[mkLine(A.x,A.y,B.x,B.y),mkPoint(A.x,A.y),mkLabel(A.x,A.y,'A',-16,-6),mkPoint(B.x,B.y),mkLabel(B.x,B.y,'B',8,-6)]},
+      {caption:'Draw circle center A radius b; circle center B radius a.',
+       draw:[mkCircle(A.x,A.y,seg2),mkCircle(B.x,B.y,seg1)]},
+      {caption:'The circles meet at C. Triangle ABC has sides equal to the three given lengths.',
+       draw:[mkPoint(C.x,C.y),mkLabel(C.x,C.y,'C',6,-8),mkLine(A.x,A.y,C.x,C.y),mkLine(B.x,B.y,C.x,C.y),mkText(250,400,'AC = b, BC = a, AB = c',13)]},
+    ]});
+}
+
+// ─── Prop I.23: Copy an angle ────────────────────────────────────────────────
+{
+  const C=pt(120,330),D_=pt(200,175),E_=pt(240,330);
+  const A=pt(290,330),B=pt(430,330);
+  const r_arm=dist(C,D_);
+  const G=parallelPoint(A,A,B,r_arm);
+  const r_de=dist(D_,E_);
+  const [H]=circleIntersect(A,r_arm,G,r_de);
+  PROPS.push({num:'I.23',short:'Copy an Angle',
+    title:'To construct a rectilineal angle equal to a given rectilineal angle at a given point on a given straight line.',
+    quote:'Let ∠DCE be the given angle, A the given point, and AB the given line. It is required to construct ∠GAH = ∠DCE at A.',
+    steps:[
+      {caption:'Given angle DCE (left) and line AB with point A (right).',
+       draw:[mkLine(C.x,C.y,D_.x,D_.y),mkLine(C.x,C.y,E_.x,E_.y),mkPoint(C.x,C.y),mkLabel(C.x,C.y,'C',-16,6),mkPoint(D_.x,D_.y),mkLabel(D_.x,D_.y,'D',4,-8),mkPoint(E_.x,E_.y),mkLabel(E_.x,E_.y,'E',4,-12),mkLine(A.x,A.y,B.x,B.y),mkPoint(A.x,A.y),mkLabel(A.x,A.y,'A',-16,6),mkPoint(B.x,B.y),mkLabel(B.x,B.y,'B',8,6)]},
+      {caption:'On ray AB, mark G so AG = CE. Draw circle center A radius CE.',
+       draw:[mkCircle(A.x,A.y,r_arm),mkPoint(G.x,G.y),mkLabel(G.x,G.y,'G',-4,14)]},
+      {caption:'Draw circle center G radius DE (= the chord DE of original angle).',
+       draw:[mkCircle(G.x,G.y,r_de)]},
+      {caption:'The circles meet at H. ∠GAH = ∠ECE by SSS (AG=CE, GH=DE, AH=CD).',
+       draw:[mkPoint(H.x,H.y),mkLabel(H.x,H.y,'H',6,-8),mkLine(A.x,A.y,H.x,H.y),mkText(250,400,'∠GAH = ∠DCE',14)]},
+    ]});
+}
+
+// ─── Prop I.24: Greater included angle → greater base ────────────────────────
+{
+  const A1=pt(140,330),B1=pt(260,330),C1=pt(170,185);
+  const A2=pt(280,330),B2=pt(400,330),C2=pt(340,190);
+  PROPS.push({num:'I.24',short:'Unequal Angles → Unequal Bases',
+    title:'If two triangles have two sides equal but the included angles unequal, the greater angle has the greater base.',
+    quote:'Let ABC and DEF have AB=DE, AC=DF, but ∠BAC > ∠EDF. Then BC > EF.',
+    steps:[
+      {caption:'Triangle ABC (left) and triangle DEF (right): AB=DE, AC=DF.',
+       draw:[mkLine(A1.x,A1.y,B1.x,B1.y),mkLine(B1.x,B1.y,C1.x,C1.y),mkLine(A1.x,A1.y,C1.x,C1.y),mkPoint(A1.x,A1.y),mkLabel(A1.x,A1.y,'A',-16,6),mkPoint(B1.x,B1.y),mkLabel(B1.x,B1.y,'B',6,6),mkPoint(C1.x,C1.y),mkLabel(C1.x,C1.y,'C',4,-8),mkLine(A2.x,A2.y,B2.x,B2.y),mkLine(B2.x,B2.y,C2.x,C2.y),mkLine(A2.x,A2.y,C2.x,C2.y),mkPoint(A2.x,A2.y),mkLabel(A2.x,A2.y,'D',-16,6),mkPoint(B2.x,B2.y),mkLabel(B2.x,B2.y,'E',6,6),mkPoint(C2.x,C2.y),mkLabel(C2.x,C2.y,'F',4,-8)]},
+      {caption:'∠BAC > ∠EDF — the included angle in the left triangle is larger.',
+       draw:[mkAngleMark(A1.x,A1.y,28,angle(A1,B1),angle(A1,C1)),mkAngleMark(A2.x,A2.y,22,angle(A2,B2),angle(A2,C2))]},
+      {caption:'Place the triangles so AB coincides with DE. Bisect ∠BAG with AH, where G traces the edge.',
+       draw:[mkDashedLine(A1.x,A1.y,A2.x,A2.y)]},
+      {caption:'By the construction and Prop. I.4/I.5, BC > EF.',
+       draw:[mkText(250,400,'∴ BC > EF',14)]},
+    ]});
+}
+
+// ─── Prop I.25: Greater base → greater angle (converse of I.24) ──────────────
+{
+  const A1=pt(140,330),B1=pt(260,330),C1=pt(170,200);
+  const A2=pt(280,330),B2=pt(420,330),C2=pt(340,200);
+  PROPS.push({num:'I.25',short:'Unequal Bases → Unequal Angles',
+    title:'If two triangles have two sides equal but the bases unequal, the greater base subtends the greater angle.',
+    quote:'Let ABC and DEF have AB=DE, AC=DF, but BC > EF. Then ∠BAC > ∠EDF.',
+    steps:[
+      {caption:'Two triangles with equal sides but unequal bases (BC > EF).',
+       draw:[mkLine(A1.x,A1.y,B1.x,B1.y),mkLine(B1.x,B1.y,C1.x,C1.y),mkLine(A1.x,A1.y,C1.x,C1.y),mkPoint(A1.x,A1.y),mkLabel(A1.x,A1.y,'A',-16,6),mkPoint(B1.x,B1.y),mkLabel(B1.x,B1.y,'B',6,6),mkPoint(C1.x,C1.y),mkLabel(C1.x,C1.y,'C',4,-8),mkLine(A2.x,A2.y,B2.x,B2.y),mkLine(B2.x,B2.y,C2.x,C2.y),mkLine(A2.x,A2.y,C2.x,C2.y),mkPoint(A2.x,A2.y),mkLabel(A2.x,A2.y,'D',-16,6),mkPoint(B2.x,B2.y),mkLabel(B2.x,B2.y,'E',6,6),mkPoint(C2.x,C2.y),mkLabel(C2.x,C2.y,'F',4,-8)]},
+      {caption:'BC > EF is visible; the base of the left triangle is longer.',
+       draw:[mkText(200,360,'BC',12),mkText(355,360,'EF',12)]},
+      {caption:'Suppose ∠BAC = ∠EDF — then BC = EF by I.4, contradiction. Suppose ∠BAC < ∠EDF — then BC < EF by I.24, contradiction.',
+       draw:[mkText(250,410,'If ∠BAC ≤ ∠EDF → BC ≤ EF: contradiction',11)]},
+      {caption:'Therefore ∠BAC > ∠EDF.',
+       draw:[mkText(250,400,'∴ ∠BAC > ∠EDF',14)]},
+    ]});
+}
+
+// ─── Prop I.26: AAS congruence ────────────────────────────────────────────────
+{
+  const A1=pt(130,340),B1=pt(260,340),C1=pt(175,185);
+  const A2=pt(270,340),B2=pt(400,340),C2=pt(340,185);
+  PROPS.push({num:'I.26',short:'AAS Congruence',
+    title:'If two triangles have two angles equal and one corresponding side equal, the triangles are congruent.',
+    quote:'If two triangles have two angles equal to two angles, and one side equal (either the side between the equal angles, or a side opposite one of them), then the remaining sides and angle are also equal.',
+    steps:[
+      {caption:'Triangles ABC and DEF.',
+       draw:[mkLine(A1.x,A1.y,B1.x,B1.y),mkLine(B1.x,B1.y,C1.x,C1.y),mkLine(A1.x,A1.y,C1.x,C1.y),mkPoint(A1.x,A1.y),mkLabel(A1.x,A1.y,'A',-16,6),mkPoint(B1.x,B1.y),mkLabel(B1.x,B1.y,'B',6,6),mkPoint(C1.x,C1.y),mkLabel(C1.x,C1.y,'C',4,-8),mkLine(A2.x,A2.y,B2.x,B2.y),mkLine(B2.x,B2.y,C2.x,C2.y),mkLine(A2.x,A2.y,C2.x,C2.y),mkPoint(A2.x,A2.y),mkLabel(A2.x,A2.y,'D',-16,6),mkPoint(B2.x,B2.y),mkLabel(B2.x,B2.y,'E',6,6),mkPoint(C2.x,C2.y),mkLabel(C2.x,C2.y,'F',4,-8)]},
+      {caption:'∠A = ∠D, ∠B = ∠E, and AB = DE.',
+       draw:[mkAngleMark(A1.x,A1.y,24,angle(A1,B1),angle(A1,C1)),mkAngleMark(A2.x,A2.y,24,angle(A2,B2),angle(A2,C2)),mkAngleMark(B1.x,B1.y,24,angle(B1,A1),angle(B1,C1)),mkAngleMark(B2.x,B2.y,24,angle(B2,A2),angle(B2,C2))]},
+      {caption:'If BC ≠ EF, one is greater — say BC > EF. Cut BG = EF on BC, draw AG. △ABG ≅ △DEF (SAS).',
+       draw:[mkDashedLine(A1.x,A1.y,A2.x,A2.y),mkDashedLine(B1.x,B1.y,B2.x,B2.y)]},
+      {caption:'Then ∠AGB = ∠DFE = ∠ACB, exterior = interior — contradiction. So BC = EF and triangles are congruent.',
+       draw:[mkText(250,400,'∴ △ABC ≅ △DEF',14)]},
+    ]});
+}
+
+// ─── Prop I.27: Equal alternate angles → parallel lines ──────────────────────
+{
+  const L1a=pt(70,200),L1b=pt(430,200);
+  const L2a=pt(70,360),L2b=pt(430,360);
+  const Ta=pt(150,175),Tb=pt(310,385);
+  const P=lineIntersect(L1a,L1b,Ta,Tb);
+  const Q=lineIntersect(L2a,L2b,Ta,Tb);
+  PROPS.push({num:'I.27',short:'Alternate Angles → Parallel',
+    title:'If a straight line falling on two straight lines makes the alternate angles equal, the lines are parallel.',
+    quote:'Let straight line EF fall on AB and CD, making alternate angles AEF and EFD equal. Then AB is parallel to CD.',
+    steps:[
+      {caption:'Transversal EF crosses lines AB and CD at E and F.',
+       draw:[mkLine(L1a.x,L1a.y,L1b.x,L1b.y),mkLine(L2a.x,L2a.y,L2b.x,L2b.y),mkLine(Ta.x,Ta.y,Tb.x,Tb.y),mkPoint(P.x,P.y),mkLabel(P.x,P.y,'E',6,-10),mkPoint(Q.x,Q.y),mkLabel(Q.x,Q.y,'F',-16,10),mkPoint(L1a.x,L1a.y),mkLabel(L1a.x,L1a.y,'A',-16,-6),mkPoint(L1b.x,L1b.y),mkLabel(L1b.x,L1b.y,'B',8,-6),mkPoint(L2a.x,L2a.y),mkLabel(L2a.x,L2a.y,'C',-16,8),mkPoint(L2b.x,L2b.y),mkLabel(L2b.x,L2b.y,'D',8,8)]},
+      {caption:'Alternate angles ∠AEF and ∠EFD are equal.',
+       draw:[mkAngleMark(P.x,P.y,28,angle(P,L1a),angle(P,Q)),mkAngleMark(Q.x,Q.y,28,angle(Q,P),angle(Q,L2b))]},
+      {caption:'Suppose AB and CD are not parallel — they meet at some point G. Then ∠AEF would be an exterior angle of triangle EFG, greater than ∠EFD — contradiction.',
+       draw:[mkText(250,410,'If not parallel → exterior angle contradiction',11)]},
+      {caption:'Therefore AB ∥ CD.',
+       draw:[mkText(250,400,'∴ AB ∥ CD',14)]},
+    ]});
+}
+
+// ─── Prop I.28: Corresponding / co-interior angles → parallel ────────────────
+{
+  const L1a=pt(70,195),L1b=pt(430,195);
+  const L2a=pt(70,355),L2b=pt(430,355);
+  const Ta=pt(145,170),Tb=pt(310,380);
+  const P=lineIntersect(L1a,L1b,Ta,Tb);
+  const Q=lineIntersect(L2a,L2b,Ta,Tb);
+  PROPS.push({num:'I.28',short:'Co-interior Angles → Parallel',
+    title:'If a transversal makes corresponding angles equal, or co-interior angles summing to two right angles, the lines are parallel.',
+    quote:'If EF makes ∠EGB = ∠GHD (corresponding) or ∠BGH + ∠GHD = 180° (co-interior), then AB ∥ CD.',
+    steps:[
+      {caption:'Transversal crosses AB at G and CD at H.',
+       draw:[mkLine(L1a.x,L1a.y,L1b.x,L1b.y),mkLine(L2a.x,L2a.y,L2b.x,L2b.y),mkLine(Ta.x,Ta.y,Tb.x,Tb.y),mkPoint(P.x,P.y),mkLabel(P.x,P.y,'G',6,-10),mkPoint(Q.x,Q.y),mkLabel(Q.x,Q.y,'H',-16,10),mkPoint(L1a.x,L1a.y),mkLabel(L1a.x,L1a.y,'A',-16,-6),mkPoint(L1b.x,L1b.y),mkLabel(L1b.x,L1b.y,'B',8,-6),mkPoint(L2a.x,L2a.y),mkLabel(L2a.x,L2a.y,'C',-16,8),mkPoint(L2b.x,L2b.y),mkLabel(L2b.x,L2b.y,'D',8,8)]},
+      {caption:'Case 1: Corresponding angles ∠EGB = ∠GHD. Since ∠EGB = ∠AGH (vertical, I.15), we get ∠AGH = ∠GHD — alternate angles equal, so AB ∥ CD (I.27).',
+       draw:[mkAngleMark(P.x,P.y,28,angle(P,Ta),angle(P,L1b)),mkAngleMark(Q.x,Q.y,28,angle(Q,P),angle(Q,L2b))]},
+      {caption:'Case 2: ∠BGH + ∠GHD = 180°. Since ∠AGH + ∠BGH = 180°, we get ∠AGH = ∠GHD — alternate angles equal.',
+       draw:[mkAngleMark(P.x,P.y,36,angle(P,L1a),angle(P,Q)),mkAngleMark(Q.x,Q.y,28,angle(Q,P),angle(Q,L2b))]},
+      {caption:'In both cases AB ∥ CD.',
+       draw:[mkText(250,400,'∴ AB ∥ CD',14)]},
+    ]});
+}
+
+// ─── Prop I.29: Parallel lines → equal alternate angles ──────────────────────
+{
+  const L1a=pt(70,195),L1b=pt(430,195);
+  const L2a=pt(70,355),L2b=pt(430,355);
+  const Ta=pt(145,170),Tb=pt(310,380);
+  const P=lineIntersect(L1a,L1b,Ta,Tb);
+  const Q=lineIntersect(L2a,L2b,Ta,Tb);
+  PROPS.push({num:'I.29',short:'Parallel → Equal Angles',
+    title:'A straight line falling on parallel lines makes the alternate angles equal, corresponding angles equal, and co-interior angles sum to two right angles.',
+    quote:'Let AB ∥ CD and let EF fall on them. Then ∠AGH = ∠GHD, ∠EGB = ∠GHD, and ∠BGH + ∠GHD = 180°.',
+    steps:[
+      {caption:'Parallel lines AB and CD cut by transversal EF at G and H.',
+       draw:[mkLine(L1a.x,L1a.y,L1b.x,L1b.y),mkLine(L2a.x,L2a.y,L2b.x,L2b.y),mkLine(Ta.x,Ta.y,Tb.x,Tb.y),mkPoint(P.x,P.y),mkLabel(P.x,P.y,'G',6,-10),mkPoint(Q.x,Q.y),mkLabel(Q.x,Q.y,'H',-16,10),mkPoint(L1a.x,L1a.y),mkLabel(L1a.x,L1a.y,'A',-16,-6),mkPoint(L1b.x,L1b.y),mkLabel(L1b.x,L1b.y,'B',8,-6),mkPoint(L2a.x,L2a.y),mkLabel(L2a.x,L2a.y,'C',-16,8),mkPoint(L2b.x,L2b.y),mkLabel(L2b.x,L2b.y,'D',8,8)]},
+      {caption:'Alternate angles ∠AGH = ∠GHD. (If unequal, lines would meet — contradicting AB ∥ CD.)',
+       draw:[mkAngleMark(P.x,P.y,28,angle(P,L1a),angle(P,Q)),mkAngleMark(Q.x,Q.y,28,angle(Q,P),angle(Q,L2b))]},
+      {caption:'Corresponding angle ∠EGB = ∠AGH (vertical) = ∠GHD.',
+       draw:[mkAngleMark(P.x,P.y,36,angle(P,Ta),angle(P,L1b)),mkAngleMark(Q.x,Q.y,36,angle(Q,P),angle(Q,L2b))]},
+      {caption:'Co-interior angles ∠BGH + ∠GHD = 180° (supplementary to alternate angles).',
+       draw:[mkText(250,400,'∠BGH + ∠GHD = 180°',14)]},
+    ]});
+}
+
+// ─── Prop I.30: Lines parallel to the same line are parallel ─────────────────
+{
+  const L1a=pt(70,170),L1b=pt(430,170);
+  const L2a=pt(70,280),L2b=pt(430,280);
+  const L3a=pt(70,390),L3b=pt(430,390);
+  const Ta=pt(200,155),Tb=pt(250,410);
+  const P1=lineIntersect(L1a,L1b,Ta,Tb);
+  const P2=lineIntersect(L2a,L2b,Ta,Tb);
+  const P3=lineIntersect(L3a,L3b,Ta,Tb);
+  PROPS.push({num:'I.30',short:'Transitivity of Parallel',
+    title:'Straight lines parallel to the same straight line are also parallel to each other.',
+    quote:'Let AB and CD each be parallel to EF. Then AB is also parallel to CD.',
+    steps:[
+      {caption:'Three lines: AB (top), EF (middle), CD (bottom). AB ∥ EF and CD ∥ EF.',
+       draw:[mkLine(L1a.x,L1a.y,L1b.x,L1b.y),mkLine(L2a.x,L2a.y,L2b.x,L2b.y),mkLine(L3a.x,L3a.y,L3b.x,L3b.y),mkPoint(L1a.x,L1a.y),mkLabel(L1a.x,L1a.y,'A',-16,-6),mkPoint(L1b.x,L1b.y),mkLabel(L1b.x,L1b.y,'B',8,-6),mkPoint(L2a.x,L2a.y),mkLabel(L2a.x,L2a.y,'E',-16,-6),mkPoint(L2b.x,L2b.y),mkLabel(L2b.x,L2b.y,'F',8,-6),mkPoint(L3a.x,L3a.y),mkLabel(L3a.x,L3a.y,'C',-16,8),mkPoint(L3b.x,L3b.y),mkLabel(L3b.x,L3b.y,'D',8,8)]},
+      {caption:'Draw transversal GH cutting all three.',
+       draw:[mkLine(Ta.x,Ta.y,Tb.x,Tb.y),mkPoint(P1.x,P1.y),mkLabel(P1.x,P1.y,'G',8,-6),mkPoint(P2.x,P2.y),mkLabel(P2.x,P2.y,'H',8,-6),mkPoint(P3.x,P3.y),mkLabel(P3.x,P3.y,'K',8,8)]},
+      {caption:'AB ∥ EF → ∠AGH = ∠GHF (I.29). EF ∥ CD → ∠GHF = ∠HKD (I.29).',
+       draw:[mkAngleMark(P1.x,P1.y,24,angle(P1,L1a),angle(P1,P2)),mkAngleMark(P2.x,P2.y,24,angle(P2,P1),angle(P2,L2b)),mkAngleMark(P3.x,P3.y,24,angle(P3,P2),angle(P3,L3b))]},
+      {caption:'So ∠AGH = ∠HKD — alternate angles equal, therefore AB ∥ CD (I.27).',
+       draw:[mkText(250,420,'∴ AB ∥ CD',14)]},
+    ]});
+}
+
+// ─── Prop I.31: Construct a parallel through an external point ────────────────
+{
+  const A=pt(70,340),B=pt(430,340);
+  const C=pt(300,160);
+  const D=pt(190,320), E=pt(300,340);
+  const r_ce=dist(C,E);
+  const [F]=circleIntersect(C,r_ce,D,r_ce);
+  const Fa=pt(70,195),Fb=pt(430,195);
+  PROPS.push({num:'I.31',short:'Construct Parallel',
+    title:'To draw a straight line through a given point parallel to a given straight line.',
+    quote:'Let A be the given point and BC the given straight line. It is required to draw through A a straight line parallel to BC.',
+    steps:[
+      {caption:'Given: line BC and external point A.',
+       draw:[mkLine(A.x,A.y,B.x,B.y),mkPoint(A.x,A.y),mkLabel(A.x,A.y,'B',-16,8),mkPoint(B.x,B.y),mkLabel(B.x,B.y,'C',8,8),mkPoint(C.x,C.y),mkLabel(C.x,C.y,'A',6,-8)]},
+      {caption:'Take any point D on BC. Draw AD.',
+       draw:[mkPoint(D.x,D.y),mkLabel(D.x,D.y,'D',-4,14),mkLine(D.x,D.y,C.x,C.y)]},
+      {caption:'Construct ∠DAE = ∠ADB at point A on AD (Prop. I.23).',
+       draw:[mkAngleMark(D.x,D.y,28,angle(D,A.x,A.y),angle(D,B.x,B.y)),mkAngleMark(C.x,C.y,28,angle(C,D),angle(C,Fa.x,C.y))]},
+      {caption:'The line EAF through A makes equal alternate angles with AD — so EF ∥ BC by Prop. I.27.',
+       draw:[mkLine(Fa.x,Fa.y,Fb.x,Fb.y),mkText(250,400,'EF ∥ BC',14)]},
+    ]});
+}
+
+// ─── Prop I.32: Exterior angle = sum of non-adjacent interior angles ───────────
+{
+  const A=pt(230,148),B=pt(108,345),C=pt(392,345);
+  const D=pt(480,345);
+  const r_bc=dist(B,C);
+  const CE_dir=pt(C.x+(A.x-B.x), C.y+(A.y-B.y));
+  const E=pt(C.x+70*(A.x-B.x)/dist(A,B), C.y+70*(A.y-B.y)/dist(A,B));
+  PROPS.push({num:'I.32',short:'Exterior Angle = Sum',
+    title:'An exterior angle of a triangle equals the sum of the two non-adjacent interior angles, and the angle sum is two right angles.',
+    quote:'Let ABC be a triangle with BC extended to D, and CE drawn parallel to AB. Then ∠ACD = ∠A + ∠B, and ∠A + ∠B + ∠C = 180°.',
+    steps:[
+      {caption:'Triangle ABC, BC extended to D, giving exterior angle ACD.',
+       draw:[mkLine(A.x,A.y,B.x,B.y),mkLine(B.x,B.y,D.x,D.y),mkLine(A.x,A.y,C.x,C.y),mkPoint(A.x,A.y),mkLabel(A.x,A.y,'A',4,-10),mkPoint(B.x,B.y),mkLabel(B.x,B.y,'B',-16,6),mkPoint(C.x,C.y),mkLabel(C.x,C.y,'C',-4,-14),mkPoint(D.x,D.y),mkLabel(D.x,D.y,'D',8,6)]},
+      {caption:'Draw CE parallel to AB through C (Prop. I.31).',
+       draw:[mkLine(C.x,C.y,E.x,E.y),mkPoint(E.x,E.y),mkLabel(E.x,E.y,'E',8,-6)]},
+      {caption:'AB ∥ CE, transversal AC: ∠BAC = ∠ACE (alternate angles, I.29).',
+       draw:[mkAngleMark(A.x,A.y,28,angle(A,B),angle(A,C)),mkAngleMark(C.x,C.y,28,angle(C,A),angle(C,E))]},
+      {caption:'AB ∥ CE, transversal BD: ∠ABC = ∠ECD (corresponding angles). So ∠ACD = ∠BAC + ∠ABC. Adding ∠ACB: angle sum = 180°.',
+       draw:[mkAngleMark(B.x,B.y,22,angle(B,A),angle(B,C)),mkAngleMark(C.x,C.y,38,angle(C,E),angle(C,D)),mkText(250,400,'∠A + ∠B + ∠C = 180°',14)]},
+    ]});
+}
+
+// ─── Prop I.33: Lines joining equal parallel segments are equal and parallel ───
+{
+  const A=pt(110,210),B=pt(300,210),C=pt(200,360),D=pt(390,360);
+  PROPS.push({num:'I.33',short:'Joining Equal Parallels',
+    title:'Straight lines joining equal and parallel straight lines (at the same ends) are themselves equal and parallel.',
+    quote:'Let AB and CD be equal and parallel. Let AC and BD join their ends. Then AC and BD are also equal and parallel.',
+    steps:[
+      {caption:'AB ∥ CD and AB = CD (top and bottom segments).',
+       draw:[mkLine(A.x,A.y,B.x,B.y),mkLine(C.x,C.y,D.x,D.y),mkPoint(A.x,A.y),mkLabel(A.x,A.y,'A',-16,-6),mkPoint(B.x,B.y),mkLabel(B.x,B.y,'B',8,-6),mkPoint(C.x,C.y),mkLabel(C.x,C.y,'C',-16,10),mkPoint(D.x,D.y),mkLabel(D.x,D.y,'D',8,10)]},
+      {caption:'Draw diagonal BC. In triangles ABC and DCB: AB=DC, BC=BC, ∠ABC=∠DCB (alt. angles).',
+       draw:[mkDashedLine(B.x,B.y,C.x,C.y)]},
+      {caption:'By SAS (I.4), △ABC ≅ △DCB. So AC = BD and ∠ACB = ∠DBC.',
+       draw:[mkLine(A.x,A.y,C.x,C.y),mkLine(B.x,B.y,D.x,D.y)]},
+      {caption:'Equal alternate angles ∠ACB = ∠DBC mean AC ∥ BD (I.27).',
+       draw:[mkText(250,400,'AC = BD and AC ∥ BD',14)]},
+    ]});
+}
+
+// ─── Prop I.34: Parallelogram properties ─────────────────────────────────────
+{
+  const A=pt(110,210),B=pt(330,210),C=pt(390,360),D=pt(170,360);
+  PROPS.push({num:'I.34',short:'Parallelogram Properties',
+    title:'In a parallelogram, opposite sides and angles are equal, and each diagonal bisects the area.',
+    quote:'Let ABCD be a parallelogram. Then AB=CD, BC=AD, ∠DAB=∠BCD, ∠ABC=∠CDA, and diagonal BC bisects it.',
+    steps:[
+      {caption:'Parallelogram ABCD (AB ∥ CD, BC ∥ AD).',
+       draw:[mkLine(A.x,A.y,B.x,B.y),mkLine(B.x,B.y,C.x,C.y),mkLine(C.x,C.y,D.x,D.y),mkLine(D.x,D.y,A.x,A.y),mkPoint(A.x,A.y),mkLabel(A.x,A.y,'A',-16,-6),mkPoint(B.x,B.y),mkLabel(B.x,B.y,'B',8,-6),mkPoint(C.x,C.y),mkLabel(C.x,C.y,'C',8,10),mkPoint(D.x,D.y),mkLabel(D.x,D.y,'D',-16,10)]},
+      {caption:'Draw diagonal BC. Alternate angles give ∠ABС = ∠DCB and ∠ABC = ∠BCD.',
+       draw:[mkDashedLine(B.x,B.y,D.x,D.y),mkAngleMark(A.x,A.y,26,angle(A,D),angle(A,B)),mkAngleMark(C.x,C.y,26,angle(C,B),angle(C,D))]},
+      {caption:'By AAS (I.26), △ABD ≅ △CDB. So AB=CD and AD=BC.',
+       draw:[mkText(250,150,'AB = CD',11),mkText(250,390,'AD = BC',11)]},
+      {caption:'The diagonal divides the parallelogram into two congruent triangles of equal area.',
+       draw:[mkPolygon([A,B,D],'rgba(139,94,60,0.15)'),mkPolygon([C,B,D],'rgba(44,24,16,0.1)'),mkText(250,400,'Area△ABD = Area△CDB',13)]},
+    ]});
+}
+
+// ─── Prop I.35: Parallelograms on same base, same parallels = equal area ──────
+{
+  const B=pt(130,370),C=pt(330,370);
+  const A=pt(100,200),D=pt(300,200);
+  const E=pt(190,200),F=pt(390,200);
+  PROPS.push({num:'I.35',short:'Equal Parallelograms I',
+    title:'Parallelograms on the same base and between the same parallels are equal in area.',
+    quote:'Let ABCD and EBCF be parallelograms on the same base BC between the same parallels AF and BC. They are equal in area.',
+    steps:[
+      {caption:'Two parallelograms ABCD and EBCF on base BC, between parallels AF and BC.',
+       draw:[mkLine(pt(70,370).x,370,pt(430,370).x,370),mkLine(pt(70,200).x,200,pt(430,200).x,200),mkLine(A.x,A.y,B.x,B.y),mkLine(D.x,D.y,C.x,C.y),mkLine(E.x,E.y,B.x,B.y),mkLine(F.x,F.y,C.x,C.y),mkPoint(A.x,A.y),mkLabel(A.x,A.y,'A',-14,-6),mkPoint(B.x,B.y),mkLabel(B.x,B.y,'B',-14,10),mkPoint(C.x,C.y),mkLabel(C.x,C.y,'C',6,10),mkPoint(D.x,D.y),mkLabel(D.x,D.y,'D',6,-6),mkPoint(E.x,E.y),mkLabel(E.x,E.y,'E',4,-6),mkPoint(F.x,F.y),mkLabel(F.x,F.y,'F',6,-6)]},
+      {caption:'Left parallelogram ABCD (shaded).',
+       draw:[mkPolygon([A,D,C,B],'rgba(139,94,60,0.2)')]},
+      {caption:'Right parallelogram EBCF (shaded). They share trapezoid EBCD.',
+       draw:[mkPolygon([E,F,C,B],'rgba(44,24,16,0.12)')]},
+      {caption:'△ABE ≅ △DCF (by I.4). Subtracting/adding the shared region gives equal areas.',
+       draw:[mkText(250,420,'Area ABCD = Area EBCF',13)]},
+    ]});
+}
+
+// ─── Prop I.36: Parallelograms on equal bases between same parallels ───────────
+{
+  const B=pt(110,370),C=pt(250,370),G=pt(310,370),H=pt(450,370);
+  const A=pt(140,200),D=pt(280,200),E=pt(340,200),F=pt(480,200);
+  PROPS.push({num:'I.36',short:'Equal Parallelograms II',
+    title:'Parallelograms on equal bases between the same parallels are equal in area.',
+    quote:'Let ABCD and EFGH be on equal bases BC and FG between the same parallels AH and BG. They are equal in area.',
+    steps:[
+      {caption:'Two parallelograms on equal (but separate) bases, between the same parallels.',
+       draw:[mkLine(pt(80,370).x,370,pt(490,370).x,370),mkLine(pt(80,200).x,200,pt(490,200).x,200),mkLine(A.x,A.y,B.x,B.y),mkLine(D.x,D.y,C.x,C.y),mkLine(E.x,E.y,G.x,G.y),mkLine(F.x,F.y,H.x,H.y),mkPoint(A.x,A.y),mkLabel(A.x,A.y,'A',-14,-6),mkPoint(B.x,B.y),mkLabel(B.x,B.y,'B',-14,10),mkPoint(C.x,C.y),mkLabel(C.x,C.y,'C',4,10),mkPoint(D.x,D.y),mkLabel(D.x,D.y,'D',4,-6),mkPoint(E.x,E.y),mkLabel(E.x,E.y,'E',-4,-6),mkPoint(G.x,G.y),mkLabel(G.x,G.y,'G',-4,10),mkPoint(H.x,H.y),mkLabel(H.x,H.y,'H',4,10),mkPoint(F.x,F.y),mkLabel(F.x,F.y,'F',4,-6)]},
+      {caption:'Shade the first parallelogram ABCD.',
+       draw:[mkPolygon([A,D,C,B],'rgba(139,94,60,0.2)')]},
+      {caption:'Shade the second parallelogram EFGH.',
+       draw:[mkPolygon([E,F,H,G],'rgba(44,24,16,0.12)')]},
+      {caption:'BC = FG and both between same parallels → both equal to same parallelogram by I.35 → equal to each other.',
+       draw:[mkText(280,420,'Area ABCD = Area EFGH',13)]},
+    ]});
+}
+
+// ─── Prop I.37: Triangles on same base between same parallels = equal area ────
+{
+  const B=pt(140,380),C=pt(360,380);
+  const A=pt(120,180),D=pt(400,180);
+  PROPS.push({num:'I.37',short:'Equal Triangles I',
+    title:'Triangles on the same base and between the same parallels are equal in area.',
+    quote:'Let triangles ABC and DBC have the same base BC and be between parallels AD and BC. Their areas are equal.',
+    steps:[
+      {caption:'Two triangles on base BC, vertices A and D on the upper parallel.',
+       draw:[mkLine(pt(70,380).x,380,pt(430,380).x,380),mkLine(pt(70,180).x,180,pt(430,180).x,180),mkLine(A.x,A.y,B.x,B.y),mkLine(A.x,A.y,C.x,C.y),mkLine(D.x,D.y,B.x,B.y),mkLine(D.x,D.y,C.x,C.y),mkPoint(A.x,A.y),mkLabel(A.x,A.y,'A',-16,-6),mkPoint(B.x,B.y),mkLabel(B.x,B.y,'B',-16,10),mkPoint(C.x,C.y),mkLabel(C.x,C.y,'C',6,10),mkPoint(D.x,D.y),mkLabel(D.x,D.y,'D',6,-6)]},
+      {caption:'△ABC (left shaded).',draw:[mkPolygon([A,B,C],'rgba(139,94,60,0.22)')]},
+      {caption:'△DBC (right shaded).',draw:[mkPolygon([D,B,C],'rgba(44,24,16,0.14)')]},
+      {caption:'Both triangles are half of parallelograms on base BC between the same parallels (I.35). So their areas are equal.',
+       draw:[mkText(250,420,'Area △ABC = Area △DBC',13)]},
+    ]});
+}
+
+// ─── Prop I.38: Triangles on equal bases between same parallels ───────────────
+{
+  const B=pt(110,380),C=pt(240,380),D=pt(310,380),E=pt(440,380);
+  const A=pt(160,180),F=pt(380,180);
+  PROPS.push({num:'I.38',short:'Equal Triangles II',
+    title:'Triangles on equal bases between the same parallels are equal in area.',
+    quote:'Triangles ABC and DEF on equal bases BC and EF between the same parallels BF and AD are equal in area.',
+    steps:[
+      {caption:'Two triangles on separate equal bases, between the same parallels.',
+       draw:[mkLine(pt(80,380).x,380,pt(460,380).x,380),mkLine(pt(80,180).x,180,pt(460,180).x,180),mkLine(A.x,A.y,B.x,B.y),mkLine(A.x,A.y,C.x,C.y),mkLine(F.x,F.y,D.x,D.y),mkLine(F.x,F.y,E.x,E.y),mkPoint(A.x,A.y),mkLabel(A.x,A.y,'A',-14,-6),mkPoint(B.x,B.y),mkLabel(B.x,B.y,'B',-14,10),mkPoint(C.x,C.y),mkLabel(C.x,C.y,'C',4,10),mkPoint(D.x,D.y),mkLabel(D.x,D.y,'D',-14,10),mkPoint(E.x,E.y),mkLabel(E.x,E.y,'E',4,10),mkPoint(F.x,F.y),mkLabel(F.x,F.y,'F',4,-6)]},
+      {caption:'Shade △ABC.',draw:[mkPolygon([A,B,C],'rgba(139,94,60,0.22)')]},
+      {caption:'Shade △DEF.',draw:[mkPolygon([F,D,E],'rgba(44,24,16,0.14)')]},
+      {caption:'BC = DE and same parallels → same height. Equal base × equal height → equal area.',
+       draw:[mkText(280,420,'Area △ABC = Area △DEF',13)]},
+    ]});
+}
+
+// ─── Prop I.39: Equal triangles on same base → same parallels ────────────────
+{
+  const B=pt(140,370),C=pt(370,370),A=pt(160,190),D=pt(350,190);
+  PROPS.push({num:'I.39',short:'Equal Triangles → Same Parallels',
+    title:'Equal triangles on the same base and on the same side are between the same parallels.',
+    quote:'If triangles ABC and DBC on base BC have equal areas, then AD is parallel to BC.',
+    steps:[
+      {caption:'Equal triangles ABC and DBC on the same base.',
+       draw:[mkLine(A.x,A.y,B.x,B.y),mkLine(A.x,A.y,C.x,C.y),mkLine(D.x,D.y,B.x,B.y),mkLine(D.x,D.y,C.x,C.y),mkLine(B.x,B.y,C.x,C.y),mkPoint(A.x,A.y),mkLabel(A.x,A.y,'A',-16,-6),mkPoint(B.x,B.y),mkLabel(B.x,B.y,'B',-16,10),mkPoint(C.x,C.y),mkLabel(C.x,C.y,'C',6,10),mkPoint(D.x,D.y),mkLabel(D.x,D.y,'D',6,-6),mkPolygon([A,B,C],'rgba(139,94,60,0.15)'),mkPolygon([D,B,C],'rgba(44,24,16,0.1)')]},
+      {caption:'If AD were not parallel to BC, draw AE ∥ BC through A, meeting DB at E.',
+       draw:[mkLine(pt(80,190).x,190,pt(420,190).x,190)]},
+      {caption:'△EBC and △ABC would have equal area (same parallels, I.37). But △DBC = △ABC.',
+       draw:[mkText(250,155,'AE ∥ BC',12)]},
+      {caption:'So △EBC = △DBC — impossible unless E coincides with D. Therefore AD ∥ BC.',
+       draw:[mkText(250,410,'∴ AD ∥ BC',14)]},
+    ]});
+}
+
+// ─── Prop I.40: Equal triangles on equal bases → same parallels ───────────────
+{
+  const B=pt(110,370),C=pt(240,370),D=pt(310,370),E=pt(440,370);
+  const A=pt(160,190),F=pt(380,190);
+  PROPS.push({num:'I.40',short:'Equal Triangles → Same Parallels II',
+    title:'Equal triangles on equal bases in the same direction lie between the same parallels.',
+    quote:'If equal triangles ABC and DCE are on equal bases BC and CE in the same direction, then AD is parallel to BE.',
+    steps:[
+      {caption:'Two equal triangles on equal bases, same direction.',
+       draw:[mkLine(A.x,A.y,B.x,B.y),mkLine(A.x,A.y,C.x,C.y),mkLine(F.x,F.y,D.x,D.y),mkLine(F.x,F.y,E.x,E.y),mkLine(B.x,B.y,C.x,C.y),mkLine(D.x,D.y,E.x,E.y),mkPoint(A.x,A.y),mkLabel(A.x,A.y,'A',-14,-6),mkPoint(B.x,B.y),mkLabel(B.x,B.y,'B',-14,10),mkPoint(C.x,C.y),mkLabel(C.x,C.y,'C',4,10),mkPoint(D.x,D.y),mkLabel(D.x,D.y,'D',-14,10),mkPoint(E.x,E.y),mkLabel(E.x,E.y,'E',4,10),mkPoint(F.x,F.y),mkLabel(F.x,F.y,'F',4,-6),mkPolygon([A,B,C],'rgba(139,94,60,0.18)'),mkPolygon([F,D,E],'rgba(44,24,16,0.12)')]},
+      {caption:'By argument analogous to I.39, the lines through the apices are parallel.',
+       draw:[mkLine(pt(80,190).x,190,pt(460,190).x,190)]},
+      {caption:'Equal areas and equal bases imply equal heights, forcing the vertices onto the same parallel line.',
+       draw:[mkText(280,420,'∴ Vertices on same parallel',13)]},
+    ]});
+}
+
+// ─── Prop I.41: Parallelogram = double the triangle on same base ──────────────
+{
+  const B=pt(130,380),C=pt(380,380);
+  const A=pt(170,190),D=pt(420,190);
+  PROPS.push({num:'I.41',short:'Parallelogram = 2 × Triangle',
+    title:'If a parallelogram has the same base and is between the same parallels as a triangle, it is double the triangle.',
+    quote:'Let parallelogram ABCD and triangle EBC share base BC and lie between the same parallels AD and BC. Then parallelogram ABCD = 2 × triangle EBC.',
+    steps:[
+      {caption:'Parallelogram ABCD and triangle EBC on base BC, between the same parallels.',
+       draw:[mkLine(A.x,A.y,B.x,B.y),mkLine(D.x,D.y,C.x,C.y),mkLine(B.x,B.y,C.x,C.y),mkLine(A.x,A.y,D.x,D.y),mkPoint(A.x,A.y),mkLabel(A.x,A.y,'A',-14,-6),mkPoint(B.x,B.y),mkLabel(B.x,B.y,'B',-14,10),mkPoint(C.x,C.y),mkLabel(C.x,C.y,'C',6,10),mkPoint(D.x,D.y),mkLabel(D.x,D.y,'D',6,-6)]},
+      {caption:'Diagonal AC divides parallelogram into two equal triangles △ABC and △ACD.',
+       draw:[mkDashedLine(A.x,A.y,C.x,C.y),mkPolygon([A,B,C],'rgba(139,94,60,0.2)'),mkPolygon([A,C,D],'rgba(44,24,16,0.1)')]},
+      {caption:'Triangle EBC on the same base and parallels is drawn.',
+       draw:[mkPoint(pt(255,190).x,190),mkLabel(pt(255,190).x,190,'E',6,-8),mkLine(B.x,B.y,pt(255,190).x,190),mkLine(C.x,C.y,pt(255,190).x,190),mkPolygon([pt(255,190),B,C],'rgba(100,60,20,0.25)')]},
+      {caption:'△ABC = △EBC (same base BC, same parallels, I.37). Parallelogram = 2△ABC = 2△EBC.',
+       draw:[mkText(250,420,'Parallelogram ABCD = 2 × △EBC',13)]},
+    ]});
+}
+
+// ─── Prop I.42: Construct parallelogram equal to a triangle ───────────────────
+{
+  const A=pt(180,160),B=pt(90,360),C=pt(370,360);
+  const E=midpoint(B,C);
+  const F=pt(E.x+(A.x-B.x)*0.5, E.y+(A.y-B.y)*0.5);
+  const G=pt(C.x+(A.x-B.x)*0.5, C.y+(A.y-B.y)*0.5);
+  PROPS.push({num:'I.42',short:'Construct Equal Parallelogram',
+    title:'To construct a parallelogram equal in area to a given triangle in a given angle.',
+    quote:'Let triangle ABC and angle D be given. Construct a parallelogram equal in area to △ABC with an angle equal to D.',
+    steps:[
+      {caption:'Triangle ABC.',
+       draw:[mkLine(A.x,A.y,B.x,B.y),mkLine(B.x,B.y,C.x,C.y),mkLine(A.x,A.y,C.x,C.y),mkPoint(A.x,A.y),mkLabel(A.x,A.y,'A',4,-10),mkPoint(B.x,B.y),mkLabel(B.x,B.y,'B',-16,6),mkPoint(C.x,C.y),mkLabel(C.x,C.y,'C',8,6)]},
+      {caption:'Bisect BC at E. Draw AE.',
+       draw:[mkPoint(E.x,E.y),mkLabel(E.x,E.y,'E',-4,14),mkDashedLine(A.x,A.y,E.x,E.y)]},
+      {caption:'Construct the parallelogram BCGF on base EC, with EF ∥ AC.',
+       draw:[mkPoint(F.x,F.y),mkLabel(F.x,F.y,'F',-16,-6),mkPoint(G.x,G.y),mkLabel(G.x,G.y,'G',8,-6),mkLine(E.x,E.y,F.x,F.y),mkLine(F.x,F.y,G.x,G.y),mkLine(G.x,G.y,C.x,C.y),mkPolygon([E,F,G,C],'rgba(139,94,60,0.2)')]},
+      {caption:'Parallelogram ECGF = △ABC (it has half the base BC and the same height). Area is equal.',
+       draw:[mkText(250,415,'Area ECGF = Area △ABC',13)]},
+    ]});
+}
+
+// ─── Prop I.43: Complements of parallelograms about a diagonal are equal ──────
+{
+  const A=pt(100,185),B=pt(400,185),C=pt(400,385),D=pt(100,385);
+  const K=pt(240,285);
+  const E=pt(A.x,K.y),F=pt(K.x,A.y),G=pt(B.x,K.y),H=pt(K.x,C.y);
+  PROPS.push({num:'I.43',short:'Complements Equal',
+    title:'In any parallelogram, the complements of the parallelograms about the diagonal are equal to one another.',
+    quote:'Let ABCD be a parallelogram with diagonal AC, and let EH pass through K on AC parallel to AB. The complements BK and KD are equal.',
+    steps:[
+      {caption:'Parallelogram ABCD with diagonal AC.',
+       draw:[mkLine(A.x,A.y,B.x,B.y),mkLine(B.x,B.y,C.x,C.y),mkLine(C.x,C.y,D.x,D.y),mkLine(D.x,D.y,A.x,A.y),mkDashedLine(A.x,A.y,C.x,C.y),mkPoint(A.x,A.y),mkLabel(A.x,A.y,'A',-16,-6),mkPoint(B.x,B.y),mkLabel(B.x,B.y,'B',8,-6),mkPoint(C.x,C.y),mkLabel(C.x,C.y,'C',8,10),mkPoint(D.x,D.y),mkLabel(D.x,D.y,'D',-16,10)]},
+      {caption:'Through K on the diagonal, draw EG ∥ AD and FH ∥ AB.',
+       draw:[mkLine(E.x,E.y,G.x,G.y),mkLine(F.x,F.y,H.x,H.y),mkPoint(K.x,K.y),mkLabel(K.x,K.y,'K',6,-8),mkPoint(E.x,E.y),mkLabel(E.x,E.y,'E',-16,0),mkPoint(G.x,G.y),mkLabel(G.x,G.y,'G',8,0),mkPoint(F.x,F.y),mkLabel(F.x,F.y,'F',0,-14),mkPoint(H.x,H.y),mkLabel(H.x,H.y,'H',0,14)]},
+      {caption:'Shade complement BK (upper-right triangle region).',
+       draw:[mkPolygon([F,B,G,K],'rgba(139,94,60,0.22)')]},
+      {caption:'Shade complement KD. Both are equal — each triangle pair shares the diagonal.',
+       draw:[mkPolygon([K,E,D,H],'rgba(44,24,16,0.14)'),mkText(250,415,'BK = KD',14)]},
+    ]});
+}
+
+// ─── Prop I.44: Apply a parallelogram equal to a triangle along a given line ──
+{
+  const A=pt(200,170),B=pt(100,360),C=pt(360,360);
+  const lineA=pt(110,360),lineB=pt(430,360);
+  const E=midpoint(B,C);
+  const F=pt(lineB.x+(A.x-B.x)*0.5, lineB.y+(A.y-B.y)*0.5);
+  PROPS.push({num:'I.44',short:'Apply Parallelogram to Line',
+    title:'To apply to a given straight line a parallelogram equal to a given triangle in a given angle.',
+    quote:'Let AB be the given line, C the given triangle. Construct on AB a parallelogram equal to triangle C.',
+    steps:[
+      {caption:'Given: triangle (upper-left) and line AB (lower right).',
+       draw:[mkLine(A.x,A.y,B.x,B.y),mkLine(B.x,B.y,C.x,C.y),mkLine(A.x,A.y,C.x,C.y),mkPoint(A.x,A.y),mkLabel(A.x,A.y,'A',4,-10),mkPoint(B.x,B.y),mkLabel(B.x,B.y,'B',-14,8),mkPoint(C.x,C.y),mkLabel(C.x,C.y,'C',8,8),mkLine(lineA.x,lineA.y,lineB.x,lineB.y)]},
+      {caption:'Construct a parallelogram equal to △ABC by I.42.',
+       draw:[mkPolygon([E,F,lineB,lineA],'rgba(139,94,60,0.2)'),mkPoint(E.x,E.y),mkLabel(E.x,E.y,'D',-14,-6),mkPoint(F.x,F.y),mkLabel(F.x,F.y,'E',6,-6),mkPoint(lineA.x,lineA.y),mkLabel(lineA.x,lineA.y,'G',-14,8),mkPoint(lineB.x,lineB.y),mkLabel(lineB.x,lineB.y,'H',6,8)]},
+      {caption:'Adjust the construction so one side lies on the given line AB.',
+       draw:[mkText(270,415,'Parallelogram on AB = Area △ABC',13)]},
+    ]});
+}
+
+// ─── Prop I.45: Construct parallelogram equal to any polygon ─────────────────
+{
+  const verts=[pt(110,200),pt(280,145),pt(420,210),pt(390,370),pt(150,380)];
+  const cx=verts.reduce((s,p)=>s+p.x,0)/verts.length;
+  const cy=verts.reduce((s,p)=>s+p.y,0)/verts.length;
+  PROPS.push({num:'I.45',short:'Parallelogram = Any Polygon',
+    title:'To construct a parallelogram equal in area to any given polygon.',
+    quote:'Any rectilineal figure can be transformed into a parallelogram of equal area.',
+    steps:[
+      {caption:'A given polygon (pentagon shown).',
+       draw:[...verts.map((v,i)=>mkLine(v.x,v.y,verts[(i+1)%verts.length].x,verts[(i+1)%verts.length].y)),...verts.map((v,i)=>mkPoint(v.x,v.y)),mkPolygon(verts,'rgba(139,94,60,0.15)')]},
+      {caption:'Divide the polygon into triangles by drawing diagonals from one vertex.',
+       draw:[mkDashedLine(verts[0].x,verts[0].y,verts[2].x,verts[2].y),mkDashedLine(verts[0].x,verts[0].y,verts[3].x,verts[3].y)]},
+      {caption:'Apply Prop. I.44 to each triangle in turn, appending parallelograms end-to-end.',
+       draw:[mkText(cx,cy+30,'△₁  △₂  △₃',14)]},
+      {caption:'The resulting parallelogram equals the original polygon in area.',
+       draw:[mkText(250,415,'Parallelogram = Area of polygon',13)]},
+    ]});
+}
+
+// ─── Prop I.46: Construct a square on a given segment ─────────────────────────
+{
+  const A=pt(160,360),B=pt(340,360);
+  const D=pt(160,180),C=pt(340,180);
+  PROPS.push({num:'I.46',short:'Construct a Square',
+    title:'To describe a square on a given straight line.',
+    quote:'Let AB be the given straight line. It is required to describe a square on AB.',
+    steps:[
+      {caption:'Given: line segment AB.',
+       draw:[mkLine(A.x,A.y,B.x,B.y),mkPoint(A.x,A.y),mkLabel(A.x,A.y,'A',-16,6),mkPoint(B.x,B.y),mkLabel(B.x,B.y,'B',8,6)]},
+      {caption:'Erect AD perpendicular to AB at A, with AD = AB (Probs. I.11, I.3).',
+       draw:[mkLine(A.x,A.y,D.x,D.y),mkRightAngle(A,B,D),mkPoint(D.x,D.y),mkLabel(D.x,D.y,'D',-16,-6)]},
+      {caption:'Draw DC parallel to AB; draw BC parallel to AD (Prop. I.31).',
+       draw:[mkLine(D.x,D.y,C.x,C.y),mkLine(B.x,B.y,C.x,C.y),mkPoint(C.x,C.y),mkLabel(C.x,C.y,'C',8,-6),mkRightAngle(B,A,C)]},
+      {caption:'ABCD is a square: all sides equal AB, all angles right angles.',
+       draw:[mkPolygon([A,B,C,D],'rgba(139,94,60,0.15)'),mkRightAngle(D,A,C),mkRightAngle(C,D,B),mkText(250,290,'AB = BC = CD = DA',12),mkText(250,310,'all angles = 90°',12)]},
+    ]});
+}
+
+// ─── Prop I.47: Pythagorean Theorem ──────────────────────────────────────────
+{
+  const C=pt(195,315),A=pt(195,155),B=pt(355,315);
+  const ab=dist(A,B);
+  const ac_len=dist(A,C),bc_len=dist(B,C);
+  // Square on AC (to the left)
+  const acN=pt(-(A.y-C.y)/ac_len, (A.x-C.x)/ac_len);
+  const sqAC=[A,C,pt(C.x+acN.x*ac_len,C.y+acN.y*ac_len),pt(A.x+acN.x*ac_len,A.y+acN.y*ac_len)];
+  // Square on BC (below)
+  const bcN=pt((B.y-C.y)/bc_len,-(B.x-C.x)/bc_len);
+  const sqBC=[B,C,pt(C.x+bcN.x*bc_len,C.y+bcN.y*bc_len),pt(B.x+bcN.x*bc_len,B.y+bcN.y*bc_len)];
+  // Square on AB (above/right)
+  const abDir=pt((B.x-A.x)/ab,(B.y-A.y)/ab);
+  const abN=pt(abDir.y,-abDir.x);
+  const sqAB=[A,B,pt(B.x+abN.x*ab,B.y+abN.y*ab),pt(A.x+abN.x*ab,A.y+abN.y*ab)];
+
+  PROPS.push({num:'I.47',short:'Pythagorean Theorem',
+    title:'In a right-angled triangle, the square on the hypotenuse equals the sum of the squares on the other two sides.',
+    quote:'Let ABC be a right-angled triangle with the right angle at A. The square on BC equals the squares on BA and AC combined.',
+    steps:[
+      {caption:'Right triangle BAC with the right angle at A.',
+       draw:[mkLine(A.x,A.y,B.x,B.y),mkLine(B.x,B.y,C.x,C.y),mkLine(A.x,A.y,C.x,C.y),mkRightAngle(A,B,C),mkPoint(A.x,A.y),mkLabel(A.x,A.y,'A',-16,0),mkPoint(B.x,B.y),mkLabel(B.x,B.y,'B',8,6),mkPoint(C.x,C.y),mkLabel(C.x,C.y,'C',-16,10)]},
+      {caption:'Draw the square on AC.',
+       draw:[mkPolygon(sqAC,'rgba(100,60,20,0.2)'),...sqAC.map((_,i)=>mkLine(sqAC[i].x,sqAC[i].y,sqAC[(i+1)%4].x,sqAC[(i+1)%4].y))]},
+      {caption:'Draw the square on BC.',
+       draw:[mkPolygon(sqBC,'rgba(44,24,16,0.15)'),...sqBC.map((_,i)=>mkLine(sqBC[i].x,sqBC[i].y,sqBC[(i+1)%4].x,sqBC[(i+1)%4].y))]},
+      {caption:'Draw the square on AB (the hypotenuse).',
+       draw:[mkPolygon(sqAB,'rgba(139,94,60,0.18)'),...sqAB.map((_,i)=>mkLine(sqAB[i].x,sqAB[i].y,sqAB[(i+1)%4].x,sqAB[(i+1)%4].y))]},
+      {caption:'The square on AB equals the squares on AC and BC combined. This is the Pythagorean theorem.',
+       draw:[mkText(250,430,'AB² = AC² + BC²',15)]},
+    ]});
+}
+
+// ─── Prop I.48: Converse of the Pythagorean Theorem ──────────────────────────
+{
+  const C=pt(195,315),A=pt(195,155),B=pt(355,315);
+  PROPS.push({num:'I.48',short:'Converse of Pythagorean',
+    title:'If in a triangle the square on one side equals the squares on the other two sides, the angle opposite that side is a right angle.',
+    quote:'Let triangle ABC have BC² = AB² + AC². Then the angle at A is a right angle.',
+    steps:[
+      {caption:'Triangle ABC with BC² = AB² + AC².',
+       draw:[mkLine(A.x,A.y,B.x,B.y),mkLine(B.x,B.y,C.x,C.y),mkLine(A.x,A.y,C.x,C.y),mkPoint(A.x,A.y),mkLabel(A.x,A.y,'A',-16,0),mkPoint(B.x,B.y),mkLabel(B.x,B.y,'B',8,6),mkPoint(C.x,C.y),mkLabel(C.x,C.y,'C',-16,10),mkText(270,235,'BC² = AB² + AC²',13)]},
+      {caption:'Erect AD perpendicular to AC at A (Prop. I.11), with AD = AB.',
+       draw:[mkLine(A.x,A.y,pt(A.x-dist(A,B),A.y).x,A.y),mkPoint(pt(A.x-dist(A,B),A.y).x,A.y),mkLabel(pt(A.x-dist(A,B),A.y).x,A.y,'D',-16,0),mkRightAngle(A,C,pt(A.x-1,A.y))]},
+      {caption:'Draw DC. Since AD = AB and AC = AC, and AD ⊥ AC, triangle DAC is right-angled. By I.47, DC² = DA² + AC² = AB² + AC² = BC².',
+       draw:[mkLine(pt(A.x-dist(A,B),A.y).x,A.y,C.x,C.y),mkDashedLine(B.x,B.y,C.x,C.y)]},
+      {caption:'DC = BC; triangle DBC is isosceles. With AD = AB, triangles DAC ≅ BAC by SSS. So ∠BAC = ∠DAC = 90°.',
+       draw:[mkRightAngle(A,B,C),mkText(250,415,'∴ ∠BAC = 90°',14)]},
+    ]});
+}
+
+// ─── App state ───────────────────────────────────────────────────────────────
+
+let propIdx = 0;
+let stepIdx = 0;
+
+function renderPropList() {
+  const list = document.getElementById('prop-list');
+  list.innerHTML = '';
+  PROPS.forEach((p, i) => {
+    const el = document.createElement('div');
+    el.className = 'prop-item' + (i === propIdx ? ' active' : '');
+    el.innerHTML = `<span class="prop-num">${p.num}</span><span class="prop-short">${p.short}</span>`;
+    el.addEventListener('click', () => { propIdx = i; stepIdx = 0; render(); });
+    list.appendChild(el);
+  });
+}
+
+function renderDesc() {
+  const p = PROPS[propIdx];
+  document.getElementById('prop-label').textContent = `Proposition ${p.num}`;
+  document.getElementById('prop-title').textContent = p.title;
+  document.getElementById('prop-quote').textContent = p.quote;
+
+  const list = document.getElementById('steps-list');
+  list.innerHTML = '';
+  p.steps.forEach((s, i) => {
+    const el = document.createElement('div');
+    el.className = 'step-entry' + (i < stepIdx ? ' revealed' : '') + (i === stepIdx ? ' current' : '');
+    el.innerHTML = `<div class="step-num">${i+1}</div><div class="step-text">${s.caption}</div>`;
+    list.appendChild(el);
+  });
+
+  // Scroll current step into view
+  const entries = list.querySelectorAll('.step-entry');
+  if (entries[stepIdx]) entries[stepIdx].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+function renderGeo() {
+  const p = PROPS[propIdx];
+  const layers = {
+    circles: document.getElementById('layer-circles'),
+    lines:   document.getElementById('layer-lines'),
+    points:  document.getElementById('layer-points'),
+    labels:  document.getElementById('layer-labels'),
+  };
+  Object.values(layers).forEach(l => l.innerHTML = '');
+
+  for (let i = 0; i <= stepIdx; i++) {
+    p.steps[i].draw.forEach(el => {
+      el.classList.add('show');
+      const dest = layers[el.dataset.geoLayer] || layers.lines;
+      dest.appendChild(el);
+    });
+  }
+}
+
+function renderIndicator() {
+  const p = PROPS[propIdx];
+  document.getElementById('ind-prop').textContent = p.num;
+  document.getElementById('ind-step').textContent = `Step ${stepIdx+1} of ${p.steps.length}`;
+}
+
+function renderButtons() {
+  const p = PROPS[propIdx];
+  document.getElementById('btn-prev-prop').disabled = propIdx === 0;
+  document.getElementById('btn-next-prop').disabled = propIdx === PROPS.length - 1;
+  document.getElementById('btn-prev-step').disabled = stepIdx === 0 && propIdx === 0;
+  const nextBtn = document.getElementById('btn-next-step');
+  if (stepIdx < p.steps.length - 1) {
+    nextBtn.textContent = 'Next Step ›';
+  } else if (propIdx < PROPS.length - 1) {
+    nextBtn.textContent = 'Next Proposition →';
+  } else {
+    nextBtn.textContent = 'Complete';
+    nextBtn.disabled = true;
+  }
+}
+
+function render() {
+  renderPropList();
+  renderDesc();
+  renderGeo();
+  renderIndicator();
+  renderButtons();
+}
+
+// ─── Event listeners ─────────────────────────────────────────────────────────
+
+document.getElementById('btn-next-step').addEventListener('click', () => {
+  const p = PROPS[propIdx];
+  if (stepIdx < p.steps.length - 1) {
+    stepIdx++;
+  } else if (propIdx < PROPS.length - 1) {
+    propIdx++;
+    stepIdx = 0;
+  }
+  render();
+});
+
+document.getElementById('btn-prev-step').addEventListener('click', () => {
+  if (stepIdx > 0) {
+    stepIdx--;
+  } else if (propIdx > 0) {
+    propIdx--;
+    stepIdx = PROPS[propIdx].steps.length - 1;
+  }
+  render();
+});
+
+document.getElementById('btn-prev-prop').addEventListener('click', () => {
+  if (propIdx > 0) { propIdx--; stepIdx = 0; render(); }
+});
+
+document.getElementById('btn-next-prop').addEventListener('click', () => {
+  if (propIdx < PROPS.length - 1) { propIdx++; stepIdx = 0; render(); }
+});
+
+// Keyboard nav
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') {
+    e.preventDefault();
+    document.getElementById('btn-next-step').click();
+  } else if (e.key === 'ArrowLeft') {
+    e.preventDefault();
+    document.getElementById('btn-prev-step').click();
+  }
+});
+
+// ─── Zoom / pan ───────────────────────────────────────────────────────────────
+
+const svgEl = document.getElementById('geo-svg');
+const canvasArea = document.getElementById('canvas-area');
+
+const VB_DEFAULT = { x: 0, y: 0, w: 500, h: 440 };
+let vb = { ...VB_DEFAULT };
+
+function applyVB() {
+  svgEl.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+}
+
+canvasArea.addEventListener('wheel', e => {
+  e.preventDefault();
+  const rect = svgEl.getBoundingClientRect();
+  // Mouse in SVG coords
+  const mx = vb.x + (e.clientX - rect.left) / rect.width  * vb.w;
+  const my = vb.y + (e.clientY - rect.top)  / rect.height * vb.h;
+  const factor = e.deltaY > 0 ? 1.12 : 1 / 1.12;
+  vb.w *= factor;
+  vb.h *= factor;
+  vb.x = mx - (e.clientX - rect.left) / rect.width  * vb.w;
+  vb.y = my - (e.clientY - rect.top)  / rect.height * vb.h;
+  applyVB();
+}, { passive: false });
+
+let panStart = null;
+
+svgEl.addEventListener('mousedown', e => {
+  if (e.button !== 0) return;
+  panStart = { cx: e.clientX, cy: e.clientY, vbx: vb.x, vby: vb.y };
+  canvasArea.classList.add('panning');
+  e.preventDefault();
+});
+
+window.addEventListener('mousemove', e => {
+  if (!panStart) return;
+  const rect = svgEl.getBoundingClientRect();
+  const dx = (e.clientX - panStart.cx) / rect.width  * vb.w;
+  const dy = (e.clientY - panStart.cy) / rect.height * vb.h;
+  vb.x = panStart.vbx - dx;
+  vb.y = panStart.vby - dy;
+  applyVB();
+});
+
+window.addEventListener('mouseup', () => {
+  panStart = null;
+  canvasArea.classList.remove('panning');
+});
+
+svgEl.addEventListener('dblclick', () => {
+  vb = { ...VB_DEFAULT };
+  applyVB();
+});
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
