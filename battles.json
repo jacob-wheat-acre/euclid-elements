@@ -1,0 +1,505 @@
+{
+  "battles": [
+    {
+      "id": "leuctra-371bc",
+      "name": "Battle of Leuctra",
+      "year": -371,
+      "era": "Ancient",
+      "belligerents": ["Thebes", "Sparta"],
+      "victor": "Thebes",
+      "victory_factors": ["LEADERSHIP", "DECEPTION", "TRAINING"],
+      "combat_context": "Close-order spear phalanx — soldiers lock shields and push. Depth equals staying power; a 50-deep column simply grinds through a 12-deep line. Effective killing range is arm's length.",
+      "phases": [
+        "Deployment — Sparta lines up in traditional equal-depth formation",
+        "The oblique — Epaminondas masses 50-deep on the left, refuses the right",
+        "Spartan right advances into a thin Theban right — nothing happens",
+        "The hammer — the deep Theban left crushes the Spartan right where their king stands",
+        "Spartan army collapses without its king"
+      ],
+      "notes": "Epaminondas invented concentrated asymmetric force here. Every oblique attack since — including Cannae — descends from this battle."
+    },
+    {
+      "id": "gaugamela-331bc",
+      "name": "Battle of Gaugamela",
+      "year": -331,
+      "era": "Ancient",
+      "belligerents": ["Macedon", "Persia"],
+      "victor": "Macedon",
+      "victory_factors": ["LEADERSHIP", "TIMING", "DECEPTION"],
+      "combat_context": "Macedonian sarissa (6m pike) phalanx pins the enemy center while Companion cavalry finds and exploits a gap. The decisive moment is always the cavalry charge into the gap — close-quarters lance and sword work.",
+      "phases": [
+        "Deployment — Persia spreads wide to overlap Alexander's flanks",
+        "Alexander obliques right, drawing the Persian left to follow",
+        "A gap opens in the Persian center",
+        "Alexander leads Companions personally through the gap toward Darius",
+        "Darius flees; Persian army collapses from the center"
+      ],
+      "notes": "The battle that ended the Persian Empire. Alexander's personal charge into the gap is one of history's most studied leadership decisions."
+    },
+    {
+      "id": "cannae-216bc",
+      "name": "Battle of Cannae",
+      "year": -216,
+      "era": "Ancient",
+      "belligerents": ["Rome", "Carthage"],
+      "victor": "Carthage",
+      "victory_factors": ["DECEPTION", "LEADERSHIP", "CAVALRY", "TERRAIN"],
+      "combat_context": "Legionaries hurl pila (javelins) at ~10m then close with the gladius (short sword) for grinding melee. Cavalry uses lances and swords. The river constrains Roman cavalry on one flank, enabling Hasdrubal's numerical advantage there.",
+      "phases": [
+        "Deployment — Hannibal places weak troops in a convex center bulge",
+        "Romans mass deep and advance into the bulge",
+        "Center retreats and inverts to concave — Romans pack too tight to fight",
+        "Hasdrubal's cavalry routs Roman horse, sweeps behind",
+        "African veterans wheel inward on both flanks",
+        "Complete encirclement — annihilation"
+      ],
+      "notes": "The template for every encirclement battle since. Schlieffen, Hindenburg, Schwarzkopf all explicitly referenced Cannae."
+    },
+    {
+      "id": "zama-202bc",
+      "name": "Battle of Zama",
+      "year": -202,
+      "era": "Ancient",
+      "belligerents": ["Rome", "Carthage"],
+      "victor": "Rome",
+      "victory_factors": ["LEADERSHIP", "INTELLIGENCE", "TIMING"],
+      "combat_context": "Scipio had studied Cannae and designed a counter. Romans open lanes in their formation to let Hannibal's war elephants pass through harmlessly. Same gladius/pilum close combat, but Masinissa's Numidian cavalry arrives at the decisive moment.",
+      "phases": [
+        "Hannibal deploys elephants at front to disrupt Roman lines",
+        "Scipio opens lanes — elephants pass through, are turned on Carthaginian flanks",
+        "Infantry lines clash in grinding melee",
+        "Cavalry sweeps around both flanks simultaneously",
+        "Hannibal's veterans surrounded — Rome wins"
+      ],
+      "notes": "The rare case of a student defeating the master using the master's own method reversed."
+    },
+    {
+      "id": "hastings-1066",
+      "name": "Battle of Hastings",
+      "year": 1066,
+      "era": "Medieval",
+      "belligerents": ["Normans", "England"],
+      "victor": "Normans",
+      "victory_factors": ["DECEPTION", "TECHNOLOGY", "TERRAIN", "LEADERSHIP"],
+      "combat_context": "Norman knights charge with couched lance (a new technique — lance locked under arm, horse's momentum behind it). Norman archers at 150-200m. Saxon shield wall with axes and spears is tactically superior on a ridge but has no answer for feigned retreat drawing them off the hill.",
+      "phases": [
+        "Harold holds the ridge — shield wall is nearly impenetrable",
+        "Norman cavalry charges, is repulsed repeatedly",
+        "Normans feign retreat — Saxon fyrd breaks formation to pursue",
+        "Normans wheel and cut down scattered Saxons on open ground",
+        "Harold killed (arrow or cavalry — disputed); army collapses"
+      ],
+      "notes": "The feigned retreat is one of the oldest tricks; what's remarkable is it worked against experienced warriors who should have known better."
+    },
+    {
+      "id": "agincourt-1415",
+      "name": "Battle of Agincourt",
+      "year": 1415,
+      "era": "Medieval",
+      "belligerents": ["England", "France"],
+      "victor": "England",
+      "victory_factors": ["TERRAIN", "TECHNOLOGY", "MORALE"],
+      "combat_context": "English longbow fires 10-12 arrows per minute to 300m; bodkin arrowheads penetrate plate armor at close range. The muddy, narrow field funnels French knights into an arrow storm. Heavily armored knights who fall cannot rise. English men-at-arms finish them with daggers.",
+      "phases": [
+        "English advance to longbow range of French line",
+        "French cavalry charges — horses brought down by arrows, knights pile up",
+        "French infantry advances through mud under continuous fire",
+        "Exhausted, arrow-struck French knights reach English line and are cut down",
+        "French second line refuses to advance — battle over"
+      ],
+      "notes": "A 6,000-man army defeats 12,000-36,000. Terrain and ranged technology completely nullified the French numerical and armored advantage."
+    },
+    {
+      "id": "austerlitz-1805",
+      "name": "Battle of Austerlitz",
+      "year": 1805,
+      "era": "Napoleonic",
+      "belligerents": ["France", "Austria & Russia"],
+      "victor": "France",
+      "victory_factors": ["DECEPTION", "LEADERSHIP", "TIMING"],
+      "combat_context": "Smoothbore musket fires 2-3 rounds per minute, accurate to 75m. Columns for shock assault, line for firepower. Artillery (12-pounders) effective to 800m, canister (anti-personnel) devastating under 400m. The Pratzen Heights dominate the entire battlefield.",
+      "phases": [
+        "Napoleon weakens his right, inviting Allied attack there",
+        "Allies march south to envelop the weak right — abandoning the Pratzen Heights",
+        "French seize the Pratzen while Allies are mid-march below it",
+        "Pratzen used to split the Allied army in two",
+        "Each half is destroyed separately; Allied center crushed"
+      ],
+      "notes": "Considered Napoleon's masterpiece. The deception and timing were so precise that some historians think Allied commanders were not just tricked but actively helped Napoleon by being overconfident."
+    },
+    {
+      "id": "trafalgar-1805",
+      "name": "Battle of Trafalgar",
+      "year": 1805,
+      "era": "Napoleonic",
+      "belligerents": ["Britain", "France & Spain"],
+      "victor": "Britain",
+      "victory_factors": ["LEADERSHIP", "TRAINING", "TECHNOLOGY"],
+      "combat_context": "Ships of the line carry 74-100 cannon. Long guns effective at 300-500m; carronades (short-range smashers) devastating under 100m. Rate of fire is the decisive variable — the Royal Navy drills constantly and fires twice as fast as opponents. Boarding is the final stage.",
+      "phases": [
+        "Franco-Spanish fleet in a long line; Nelson approaches in two columns",
+        "Nelson's column pierces the line near the center — separates van from rear",
+        "Collingwood's column hits the rear simultaneously",
+        "British superior gunnery tears apart isolated ships",
+        "Nelson killed; 22 enemy ships taken or destroyed, zero British ships lost"
+      ],
+      "notes": "Nelson's perpendicular attack was tactically reckless (his column was raked by the entire enemy line during approach) but he calculated that superior British gunnery would win any close melee."
+    },
+    {
+      "id": "waterloo-1815",
+      "name": "Battle of Waterloo",
+      "year": 1815,
+      "era": "Napoleonic",
+      "belligerents": ["France", "Britain & Prussia"],
+      "victor": "Britain & Prussia",
+      "victory_factors": ["TIMING", "LOGISTICS", "LEADERSHIP", "TERRAIN"],
+      "combat_context": "Same musket/artillery era as Austerlitz, but infantry squares defeat cavalry charges decisively — horses will not charge a solid wall of bayonets. Wellington's ridge conceals his troop strength. The battle turns entirely on whether the Prussians arrive in time.",
+      "phases": [
+        "Wellington holds the ridge; Napoleon delays — ground is wet from rain",
+        "Ney's unsupported cavalry charges British squares — repulsed with huge loss",
+        "Imperial Guard sent in as last reserve — first time they have ever been repulsed",
+        "Prussians arrive on Napoleon's right flank",
+        "French army breaks and flees"
+      ],
+      "notes": "A study in what goes wrong: delayed start, poor coordination, premature cavalry commitment, no reserve left when it was needed."
+    },
+    {
+      "id": "gettysburg-day2-1863",
+      "name": "Battle of Gettysburg (Day 2)",
+      "year": 1863,
+      "era": "19th Century",
+      "belligerents": ["Union", "Confederacy"],
+      "victor": "Union",
+      "victory_factors": ["TERRAIN", "TIMING", "LEADERSHIP"],
+      "combat_context": "Rifled musket (Springfield, Enfield) accurate to 300m — far deadlier than Napoleonic smoothbores. Artillery at 500-1,500m. Casualties are horrific precisely because armies still use Napoleonic dense formations against far more lethal weapons.",
+      "phases": [
+        "Longstreet's corps attacks the Union left flank",
+        "Little Round Top is undefended — Gouverneur Warren spots this and races troops there",
+        "20th Maine under Chamberlain holds the extreme left against repeated assaults",
+        "Chamberlain's downhill bayonet charge when ammunition runs out",
+        "Union line holds; Confederate attack collapses across the front"
+      ],
+      "notes": "The battle that defined the terrain-rules-all principle. Little Round Top is 100 feet high — but whoever held it could enfilade the entire Union line."
+    },
+    {
+      "id": "sedan-1870",
+      "name": "Battle of Sedan",
+      "year": 1870,
+      "era": "19th Century",
+      "belligerents": ["Prussia", "France"],
+      "victor": "Prussia",
+      "victory_factors": ["TECHNOLOGY", "LOGISTICS", "LEADERSHIP", "NUMBERS"],
+      "combat_context": "Krupp breech-loading steel artillery outranges French bronze muzzle-loaders by 50%. The French Chassepot rifle is actually superior to the Prussian Dreyse, but Prussian artillery dominates every open space. The Prussian railway network delivers troops faster than France can respond.",
+      "phases": [
+        "French army retreats into Sedan, bottled against the Belgian border",
+        "Prussian armies close from three sides",
+        "Krupp artillery pounds French positions from hills — French guns cannot reply",
+        "French cavalry charges in desperation — destroyed by artillery and rifle fire",
+        "Napoleon III surrenders in person — entire army of 100,000 captured"
+      ],
+      "notes": "The first demonstration of industrial-age warfare: railways, steel guns, and logistics defeated tactical courage. A preview of WWI."
+    },
+    {
+      "id": "tannenberg-1914",
+      "name": "Battle of Tannenberg",
+      "year": 1914,
+      "era": "World War I",
+      "belligerents": ["Germany", "Russia"],
+      "victor": "Germany",
+      "victory_factors": ["INTELLIGENCE", "LEADERSHIP", "TERRAIN"],
+      "combat_context": "Artillery causes 70% of casualties — both sides use it in massive quantities. Machine gun at 800m. Rifled bolt-action at 500m. The Masurian Lakes and forests of East Prussia are the terrain equivalent of the Aufidus River at Cannae, channeling Russian movement.",
+      "phases": [
+        "Two Russian armies advance into East Prussia — separated by 50 miles",
+        "Germans intercept Russian radio orders sent in plain text",
+        "Germans strip the northern front bare, concentrate entirely against Samsonov",
+        "German corps envelop both flanks simultaneously",
+        "Russian Second Army encircled — 90,000 captured; Samsonov shoots himself"
+      ],
+      "notes": "Explicitly called the German Cannae. Intelligence (intercepted unencrypted radio) played the role that cavalry scouts played at Cannae."
+    },
+    {
+      "id": "brusilov-1916",
+      "name": "Brusilov Offensive",
+      "year": 1916,
+      "era": "World War I",
+      "belligerents": ["Russia", "Austria-Hungary"],
+      "victor": "Russia",
+      "victory_factors": ["DECEPTION", "LEADERSHIP", "SURPRISE"],
+      "combat_context": "Standard WWI: days of artillery preparation followed by infantry advance. Brusilov's innovation was to attack on a 300-mile front simultaneously — no preliminary bombardment (retains surprise), no single obvious point of attack. Defenders cannot shift reserves because everything is threatened at once.",
+      "phases": [
+        "Brusilov prepares four separate attacks across a 300-mile front secretly",
+        "Short intense bombardment (hours, not days) — surprise retained",
+        "All four armies attack simultaneously",
+        "Austro-Hungarian reserves rushed to one crisis — another front collapses",
+        "1.5 million Austro-Hungarian casualties; Russia advances 60 miles"
+      ],
+      "notes": "The template for modern combined-arms multi-axis attack. The Soviets studied it intensely when designing Operation Bagration."
+    },
+    {
+      "id": "cambrai-1917",
+      "name": "Battle of Cambrai",
+      "year": 1917,
+      "era": "World War I",
+      "belligerents": ["Britain", "Germany"],
+      "victor": "Draw",
+      "victory_factors": ["TECHNOLOGY", "SURPRISE", "TERRAIN"],
+      "combat_context": "Mark IV tank moves at 6km/h, armed with 6-pounder cannon and machine guns. Can crush barbed wire and cross trenches — the two things that had stopped infantry since 1914. No preliminary artillery bombardment means the Germans get no warning. But tanks break down constantly and infantry-tank coordination is new and imperfect.",
+      "phases": [
+        "476 tanks advance without preliminary bombardment",
+        "Tanks crush wire and cross trenches — infantry follows into the breach",
+        "Six miles gained in six hours — more than in months of Passchendaele",
+        "Tanks break down; infantry outrun their supplies",
+        "German counterattack with stormtrooper infiltration tactics recovers all ground"
+      ],
+      "notes": "Proved tanks could break the trench deadlock. The Germans took the lesson too: their 1918 Spring Offensive used infiltration tactics pioneered in their counterattack here."
+    },
+    {
+      "id": "battle-of-britain-1940",
+      "name": "Battle of Britain",
+      "year": 1940,
+      "era": "World War II",
+      "belligerents": ["Britain", "Germany"],
+      "victor": "Britain",
+      "victory_factors": ["TECHNOLOGY", "INTELLIGENCE", "LOGISTICS", "LEADERSHIP"],
+      "combat_context": "Spitfire and Hurricane at 350-400mph; effective gun range 200-400m; an engagement lasts 10-20 seconds. Radar gives Britain 20 minutes warning — enough to scramble and climb. The battle is won in the operations room, not the cockpit: Dowding's management of a limited resource against attrition.",
+      "phases": [
+        "Germany targets RAF airfields — Britain is close to breaking",
+        "Hitler orders switch to bombing London (retaliation for Berlin raid)",
+        "RAF airfields recover; the strategic error costs Germany the battle",
+        "Luftwaffe lacks range — Bf 109s have 10 minutes over London",
+        "Attrition favors Britain: they replace planes faster than Germany destroys them"
+      ],
+      "notes": "The first battle decided entirely in the air. The key insight: Dowding correctly identified that preserving the force mattered more than winning individual engagements."
+    },
+    {
+      "id": "midway-1942",
+      "name": "Battle of Midway",
+      "year": 1942,
+      "era": "World War II",
+      "belligerents": ["USA", "Japan"],
+      "victor": "USA",
+      "victory_factors": ["INTELLIGENCE", "TIMING", "LEADERSHIP"],
+      "combat_context": "Carrier aviation: dive bombers drop from 15,000ft, release at 2,000ft. A single bomb on a carrier deck loaded with fueled, armed aircraft causes catastrophic fires that cannot be controlled. Japan loses four fleet carriers in one day — a loss they cannot replace. The entire Pacific war turns on 5 minutes of dive bombing.",
+      "phases": [
+        "USA breaks Japanese naval code — knows the target and timing",
+        "Japanese attack Midway; their carriers cycle aircraft below decks to rearm",
+        "US torpedo bombers attack and are slaughtered — but draw down Japanese fighters",
+        "Dive bombers arrive while Japanese decks are packed with armed, fueled planes",
+        "Three carriers destroyed in 5 minutes; a fourth later; Japan never recovers"
+      ],
+      "notes": "Intelligence as a force multiplier: a numerically inferior force ambushes a superior one. The 5-minute sequence that destroyed three carriers is the most studied moment in naval history."
+    },
+    {
+      "id": "stalingrad-1942",
+      "name": "Battle of Stalingrad",
+      "year": 1942,
+      "era": "World War II",
+      "belligerents": ["USSR", "Germany"],
+      "victor": "USSR",
+      "victory_factors": ["DECEPTION", "LOGISTICS", "TERRAIN", "MORALE"],
+      "combat_context": "Urban warfare reduces tanks to liabilities — snipers and anti-tank teams own the rubble. German supply by air (Luftwaffe promised 300 tons/day; delivered 90) was never viable. Operation Uranus strikes Romanian and Italian allies holding the flanks — equipped with WWI-era anti-tank weapons against T-34s.",
+      "phases": [
+        "Germans grind into Stalingrad — Soviets hold the riverbank",
+        "Soviet high command secretly masses three army groups on the flanks",
+        "Operation Uranus strikes both flanks simultaneously",
+        "Romanian armies collapse; 300,000 Germans encircled",
+        "Hitler forbids breakout; Sixth Army surrenders February 1943"
+      ],
+      "notes": "The encirclers became the encircled. Germany never regained the strategic initiative after Stalingrad."
+    },
+    {
+      "id": "normandy-1944",
+      "name": "Operation Overlord (D-Day)",
+      "year": 1944,
+      "era": "World War II",
+      "belligerents": ["Allies", "Germany"],
+      "victor": "Allies",
+      "victory_factors": ["DECEPTION", "TECHNOLOGY", "NUMBERS", "LOGISTICS"],
+      "combat_context": "The battle is won before the first soldier lands: Operation Fortitude convinces Germany the main landing is Pas-de-Calais, pinning 15 divisions there. Allied air superiority means German armor can only move at night. Naval gunfire (16-inch shells) provides close fire support no ground army can match.",
+      "phases": [
+        "Operation Fortitude — fake army group, double agents convince Germany wrong location",
+        "Airborne drops secure flanks and exits inland",
+        "Amphibious assault across five beaches at dawn",
+        "Omaha Beach nearly fails; all others succeed",
+        "Buildup — Allies land more men and material than Germans can counter"
+      ],
+      "notes": "The largest amphibious operation in history. The deception plan was so successful that Hitler held his Panzer reserve near Pas-de-Calais for weeks after the landing, waiting for the 'real' invasion."
+    },
+    {
+      "id": "bagration-1944",
+      "name": "Operation Bagration",
+      "year": 1944,
+      "era": "World War II",
+      "belligerents": ["USSR", "Germany"],
+      "victor": "USSR",
+      "victory_factors": ["DECEPTION", "NUMBERS", "LOGISTICS", "LEADERSHIP"],
+      "combat_context": "Soviet deep battle doctrine: massive artillery preparation (300 guns per kilometer of front), then simultaneous penetrations at multiple points, then armored exploitation deep into the rear before defenses can re-form. Katyusha rockets and Il-2 ground attack aircraft provide continuous fire support. Germany's Army Group Centre is destroyed — 300,000 men lost.",
+      "phases": [
+        "Soviets mask the massive buildup — Germany expects the attack in Ukraine",
+        "Artillery preparation: 300 guns/km for 2 hours",
+        "Six simultaneous penetrations — no single point for Germany to reinforce",
+        "Tank armies pour through gaps and race for the rear",
+        "German Army Group Centre encircled and destroyed in 6 weeks"
+      ],
+      "notes": "Larger than D-Day and Stalingrad combined. Destroyed more German forces than any other single operation. Almost unknown in the West because it ran simultaneously with Overlord."
+    },
+    {
+      "id": "inchon-1950",
+      "name": "Inchon Landing",
+      "year": 1950,
+      "era": "Cold War",
+      "belligerents": ["UN / USA", "North Korea"],
+      "victor": "UN",
+      "victory_factors": ["DECEPTION", "LEADERSHIP", "TIMING"],
+      "combat_context": "Amphibious assault against 30-foot tidal range — one of the most difficult landing sites in the world, chosen precisely because it was considered impossible. Naval gunfire and close air support (F4U Corsair) suppress defenses. Once Seoul is cut, the entire North Korean army in the south loses its supply line.",
+      "phases": [
+        "UN forces pinned in Pusan Perimeter; MacArthur plans the unexpected",
+        "Landing at Inchon — tides allow only a narrow window",
+        "Marines seize Wolmi-do island, then the port",
+        "Drive to Seoul cuts North Korean supply lines",
+        "North Korean army collapses from the rear"
+      ],
+      "notes": "MacArthur's Joint Chiefs opposed the plan 9 to 1. The very reasons it seemed impossible (tides, terrain, distance) were why it achieved total surprise."
+    },
+    {
+      "id": "six-day-war-1967",
+      "name": "Six-Day War",
+      "year": 1967,
+      "era": "Cold War",
+      "belligerents": ["Israel", "Egypt, Jordan & Syria"],
+      "victor": "Israel",
+      "victory_factors": ["INTELLIGENCE", "TIMING", "TECHNOLOGY", "LEADERSHIP"],
+      "combat_context": "Israel's air force (Mirage III, Mystère) strikes at 7:45am — Arab pilots are at breakfast, planes are parked in rows. A plane destroyed on the ground costs one bomb; one destroyed in the air costs a pilot and an air battle. Once air superiority is achieved, Israeli armor advances without fear of air attack.",
+      "phases": [
+        "Israel strikes all Egyptian airfields simultaneously at 7:45am",
+        "Egyptian air force destroyed on the ground in 3 hours (309 aircraft)",
+        "Same treatment for Jordanian and Syrian air forces",
+        "Israeli armor advances into Sinai with total air cover",
+        "Six days: Sinai, West Bank, and Golan Heights all taken"
+      ],
+      "notes": "Intelligence identified the precise morning routine of Arab pilots. The pre-emptive strike doctrine has been debated and studied by every air force since."
+    },
+    {
+      "id": "yom-kippur-1973",
+      "name": "Yom Kippur War",
+      "year": 1973,
+      "era": "Cold War",
+      "belligerents": ["Israel", "Egypt & Syria"],
+      "victor": "Draw / Israel",
+      "victory_factors": ["SURPRISE", "TECHNOLOGY", "NUMBERS"],
+      "combat_context": "The Sagger anti-tank missile (wire-guided, operator steers to target) can kill any tank at 500-3,000m. The SA-6 missile defeats Israeli air support. Israeli armor attacks without infantry and is devastated — tanks need infantry to suppress missile teams. The war forces a complete rethink of combined arms.",
+      "phases": [
+        "Egypt and Syria attack simultaneously on Yom Kippur — total surprise",
+        "Israeli armor counterattacks without infantry — decimated by Saggers",
+        "Crisis: Israel nearly requests nuclear weapons",
+        "Israel learns — infantry-armor combined assault clears missile teams",
+        "Israeli crossing of the Suez Canal encircles Egyptian Third Army"
+      ],
+      "notes": "Every army in the world rewrote its tank doctrine after this war. The $400 Sagger killing a $2M tank was the first preview of what cheap guided weapons would do to armor."
+    },
+    {
+      "id": "desert-storm-1991",
+      "name": "Operation Desert Storm",
+      "year": 1991,
+      "era": "Cold War",
+      "belligerents": ["Coalition / USA", "Iraq"],
+      "victor": "Coalition",
+      "victory_factors": ["TECHNOLOGY", "DECEPTION", "AIR_SUPERIORITY", "LOGISTICS"],
+      "combat_context": "M1A1 Abrams engages T-72 at 3,000m; T-72 effective range is 1,800m. Night vision gives coalition forces a decisive edge — fighting at night is like fighting blind Iraqis. 38-day air campaign destroys command, supply, and air defense before a single ground soldier advances.",
+      "phases": [
+        "38-day air campaign: command nodes, bridges, supply depots destroyed by precision bombs",
+        "Deception: coalition forces appear to prepare amphibious assault and frontal attack",
+        "The 'Hail Mary' — main force drives 300km west, then pivots east behind Iraqi army",
+        "Iraqi army attacked from front, flank, and rear simultaneously",
+        "100-hour ground war ends with Iraqi army encircled"
+      ],
+      "notes": "Schwarzkopf explicitly called it a Cannae. The first war where precision-guided munitions and stealth aircraft were decisive — proved air power could shape the ground battle before it began."
+    },
+    {
+      "id": "nagorno-karabakh-2020",
+      "name": "Second Nagorno-Karabakh War",
+      "year": 2020,
+      "era": "Modern",
+      "belligerents": ["Azerbaijan", "Armenia"],
+      "victor": "Azerbaijan",
+      "victory_factors": ["TECHNOLOGY", "INTELLIGENCE", "AIR_SUPERIORITY"],
+      "combat_context": "Turkish TB2 drone flies at 7,000m (inaudible and invisible from the ground), equipped with precision munitions. Operators sit in containers 100km away watching a live feed. Phase one: destroy all Armenian air defenses and radar. Phase two: systematically kill every armored vehicle in the open. Armenian soldiers have no warning before impact.",
+      "phases": [
+        "TB2 drones destroy Armenian air defense systems (radar, S-300 sites)",
+        "With no air defense, drones hunt Armenian armor freely",
+        "Armenian tank columns destroyed on road — no place to hide",
+        "Azerbaijani infantry and armor advance with drone cover",
+        "Armenia surrenders — loses 75% of contested territory in 44 days"
+      ],
+      "notes": "The war that changed every military's procurement list overnight. A $5M drone destroyed $200M of armor with no pilot at risk. Ukraine, Russia, Israel, and every NATO country studied this intensely before 2022."
+    },
+    {
+      "id": "kyiv-2022",
+      "name": "Battle of Kyiv",
+      "year": 2022,
+      "era": "Modern",
+      "belligerents": ["Ukraine", "Russia"],
+      "victor": "Ukraine",
+      "victory_factors": ["LOGISTICS", "MORALE", "INTELLIGENCE", "LEADERSHIP"],
+      "combat_context": "Russia's 'thunder run' doctrine assumed shock and political collapse in 4 days. BTG (Battalion Tactical Group) is an all-arms force built for conventional war, not urban combat. Javelin missile is fire-and-forget, top-attack (hits thin top armor of any tank). Ukrainian TB2 drones and NLAW missiles turn the convoy route into a kill zone.",
+      "phases": [
+        "Russian columns advance on Kyiv on multiple axes simultaneously",
+        "40-mile convoy stalls — fuel calculated for 4 days, not 40",
+        "Ukrainian ambushes destroy lead and rear vehicles, blocking the column",
+        "Zelensky stays in Kyiv — political collapse (the actual plan) does not happen",
+        "Russia withdraws — logistical and tactical failure"
+      ],
+      "notes": "Russia planned for capitulation, not resistance. The failure reveals the gap between Russian doctrine (designed for the 1980s) and 2022 reality: every vehicle is seen by drones, cheap ATGMs kill tanks, and morale is a weapon."
+    },
+    {
+      "id": "kharkiv-2022",
+      "name": "Kharkiv Counteroffensive",
+      "year": 2022,
+      "era": "Modern",
+      "belligerents": ["Ukraine", "Russia"],
+      "victor": "Ukraine",
+      "victory_factors": ["DECEPTION", "LOGISTICS", "TIMING", "TECHNOLOGY"],
+      "combat_context": "HIMARS (High Mobility Artillery Rocket System) fires GPS-guided rockets to 80km with meter-level accuracy — systematically destroyed Russian ammunition depots and command posts for weeks before the offensive. Ukrainian forces advance in western vehicles (M113, Humvee) faster than Russian logistics can respond.",
+      "phases": [
+        "Ukraine advertises Kherson offensive loudly — Russia shifts reserves south",
+        "HIMARS degrades Russian logistics in Kharkiv region for 6 weeks",
+        "Ukraine attacks Kharkiv with speed — Russian lines are 2-3 men per km",
+        "50km advance in 72 hours; Russian units abandon equipment and flee",
+        "Izyum supply hub captured — entire front collapses"
+      ],
+      "notes": "The HIMARS campaign before the offensive was the decisive act — the actual ground attack was just exploitation of an already-broken logistics network. Proves that precision long-range fires can substitute for mass."
+    },
+    {
+      "id": "bakhmut-2022",
+      "name": "Battle of Bakhmut",
+      "year": 2022,
+      "era": "Modern",
+      "belligerents": ["Russia / Wagner Group", "Ukraine"],
+      "victor": "Russia",
+      "victory_factors": ["ATTRITION", "NUMBERS", "TERRAIN"],
+      "combat_context": "FPV (first-person view) drone — a $300-500 modified racing drone carrying an RPG warhead — can fly into a window or follow a soldier around a corner. Artillery (155mm NATO / 152mm Soviet) dominates — no movement is safe in the open. Urban rubble is the best defensive position: concrete absorbs shells and obscures drone vision.",
+      "phases": [
+        "Wagner Group assaults with convict infantry — absorbing Ukrainian fire",
+        "FPV drones make daylight movement suicidal — both sides dig in",
+        "Inch-by-inch fighting for each block; artillery levels buildings",
+        "Ukrainian supply road interdicted by Russian fires",
+        "Ukraine withdraws; Russia holds a city of rubble"
+      ],
+      "notes": "The battle no one wanted and both sides fought anyway. Wagner lost an estimated 30,000 men for a city of 70,000. Illustrates how attrition grinds on when neither side can maneuver — a WWI dynamic reborn in 2023."
+    }
+  ],
+  "victory_factor_definitions": {
+    "TERRAIN": "The physical ground directly enabled or constrained the outcome",
+    "TECHNOLOGY": "A weapon or tool one side had that the other lacked or could not counter",
+    "DECEPTION": "Deliberate misdirection changed where or how the enemy fought",
+    "LOGISTICS": "Supply, fuel, food, or ammunition decided the battle",
+    "INTELLIGENCE": "Knowing the enemy's plan, position, or intentions",
+    "NUMBERS": "Raw mass of men, guns, or materiel",
+    "LEADERSHIP": "A single commander's decision changed the outcome",
+    "MORALE": "One side's will to fight collapsed before their physical capacity did",
+    "TIMING": "Arriving or acting at exactly the decisive moment",
+    "TRAINING": "Skill and discipline differences between forces",
+    "AIR_SUPERIORITY": "Control of the air shaped what was possible on the ground or sea",
+    "ATTRITION": "Neither side could maneuver — the battle was decided by who ran out of men first"
+  }
+}
