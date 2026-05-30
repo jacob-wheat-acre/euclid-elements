@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Battle of Cannae, 216 BC</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: #e8d5a3;
+    color: #2c1810;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  header {
+    background: #1a2240;
+    color: #f5e6c8;
+    padding: 12px 24px;
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    border-bottom: 3px solid #4a5e7a;
+    flex-shrink: 0;
+  }
+
+  header h1 {
+    font-size: 1.6rem;
+    font-weight: normal;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  header span {
+    font-size: 1rem;
+    color: #a0b4c8;
+    font-style: italic;
+  }
+
+  .main {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .sidebar {
+    width: 190px;
+    background: #d4b896;
+    border-right: 2px solid #8b5e3c;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+
+  .sidebar-title {
+    padding: 10px 14px 6px;
+    font-size: 0.82rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #6b3a2a;
+    border-bottom: 1px solid #8b5e3c;
+  }
+
+  .phase-item {
+    padding: 9px 14px;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(139,94,60,0.3);
+    transition: background 0.15s;
+  }
+
+  .phase-item:hover { background: #c4a882; }
+  .phase-item.active { background: #1a2240; color: #f5e6c8; }
+
+  .phase-item .phase-num {
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    opacity: 0.7;
+    display: block;
+  }
+
+  .phase-item .phase-short {
+    font-size: 0.88rem;
+    line-height: 1.3;
+  }
+
+  .canvas-area {
+    flex: 1;
+    display: flex;
+    align-items: stretch;
+    justify-content: stretch;
+    background: #e8d8a0;
+    position: relative;
+    overflow: hidden;
+    cursor: grab;
+  }
+
+  .canvas-area.panning { cursor: grabbing; }
+
+  #battle-svg { width: 100%; height: 100%; display: block; }
+
+  .desc-panel {
+    width: 260px;
+    background: #d4b896;
+    border-left: 2px solid #8b5e3c;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .phase-statement {
+    padding: 16px;
+    border-bottom: 1px solid #8b5e3c;
+    flex-shrink: 0;
+  }
+
+  .phase-statement .phase-label {
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #6b3a2a;
+    margin-bottom: 4px;
+  }
+
+  .phase-statement h2 {
+    font-size: 1.05rem;
+    font-weight: normal;
+    line-height: 1.4;
+    color: #2c1810;
+    margin-bottom: 8px;
+  }
+
+  .phase-statement .hist-note {
+    font-size: 0.88rem;
+    font-style: italic;
+    color: #5a3020;
+    line-height: 1.5;
+    border-left: 2px solid #8b5e3c;
+    padding-left: 8px;
+  }
+
+  .steps-list { flex: 1; overflow-y: auto; padding: 12px 16px; }
+
+  .step-entry {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+    opacity: 0.35;
+    transition: opacity 0.3s;
+  }
+
+  .step-entry.revealed, .step-entry.current { opacity: 1; }
+
+  .step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #8b5e3c;
+    color: #f5e6c8;
+    font-size: 0.78rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .step-entry.current .step-num { background: #1a2240; }
+
+  .step-text { font-size: 0.92rem; line-height: 1.45; color: #2c1810; }
+
+  .nav-bar {
+    background: #1a2240;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    border-top: 3px solid #4a5e7a;
+  }
+
+  .nav-btn {
+    background: transparent;
+    border: 1px solid #4a5e7a;
+    color: #f5e6c8;
+    padding: 7px 20px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+    letter-spacing: 0.08em;
+    transition: background 0.15s;
+  }
+
+  .nav-btn:hover:not(:disabled) { background: #2a3a5a; }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+  .nav-btn.primary {
+    background: #4a5e7a;
+    border-color: #a0b4c8;
+    padding: 8px 28px;
+    font-size: 1rem;
+  }
+
+  .nav-btn.primary:hover:not(:disabled) { background: #5a6e8a; }
+
+  .step-indicator {
+    color: #a0b4c8;
+    font-size: 0.9rem;
+    letter-spacing: 0.1em;
+    text-align: center;
+    min-width: 130px;
+  }
+
+  .step-indicator .big {
+    display: block;
+    font-size: 1.1rem;
+    color: #f5e6c8;
+    margin-bottom: 2px;
+  }
+
+  .zoom-hint {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.75rem;
+    color: rgba(44,24,16,0.4);
+    font-style: italic;
+    pointer-events: none;
+  }
+
+  .geo-elem { opacity: 0; transition: opacity 0.5s ease; }
+  .geo-elem.show { opacity: 1; }
+
+  .legend {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: rgba(245,230,200,0.93);
+    border: 1px solid #8b5e3c;
+    padding: 8px 12px;
+    font-size: 0.76rem;
+    line-height: 2;
+    pointer-events: none;
+  }
+
+  .legend-item { display: flex; align-items: center; gap: 7px; }
+  .legend-swatch { width: 18px; height: 11px; border: 1px solid rgba(0,0,0,0.25); flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Battle of Cannae</h1>
+  <span>216 BC · Hannibal Barca vs. Consuls Varro &amp; Paullus</span>
+</header>
+
+<div class="main">
+  <div class="sidebar">
+    <div class="sidebar-title">Phases</div>
+    <div id="phase-list"></div>
+  </div>
+
+  <div class="canvas-area" id="canvas-area">
+    <div class="zoom-hint">scroll to zoom · drag to pan · double-click to reset</div>
+    <svg id="battle-svg" viewBox="0 0 600 450" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr-rom" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#8b1a1a"/>
+        </marker>
+        <marker id="arr-cart" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#1a2a6b"/>
+        </marker>
+        <marker id="arr-afr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#5a2a7a"/>
+        </marker>
+        <marker id="arr-gray" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#666"/>
+        </marker>
+      </defs>
+      <g id="static-layer"></g>
+      <g id="geo-layer">
+        <g id="layer-bg"></g>
+        <g id="layer-units"></g>
+        <g id="layer-arrows"></g>
+        <g id="layer-labels"></g>
+        <g id="layer-notes"></g>
+      </g>
+    </svg>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-swatch" style="background:#c0392b"></div>Roman infantry</div>
+      <div class="legend-item"><div class="legend-swatch" style="background:#c47a2a"></div>Roman allied</div>
+      <div class="legend-item"><div class="legend-swatch" style="background:#4a6aab"></div>Iberian &amp; Gallic</div>
+      <div class="legend-item"><div class="legend-swatch" style="background:#5a2a7a"></div>African veterans</div>
+      <div class="legend-item"><div class="legend-swatch" style="background:#1a2a6b"></div>Carthaginian cav.</div>
+      <div class="legend-item"><div class="legend-swatch" style="background:#2a7a5a"></div>Numidian cav.</div>
+    </div>
+  </div>
+
+  <div class="desc-panel">
+    <div class="phase-statement">
+      <div class="phase-label" id="phase-label">Phase I</div>
+      <h2 id="phase-title"></h2>
+      <p class="hist-note" id="phase-quote"></p>
+    </div>
+    <div class="steps-list" id="steps-list"></div>
+  </div>
+</div>
+
+<div class="nav-bar">
+  <button class="nav-btn" id="btn-prev-phase">← Prev</button>
+  <div style="display:flex;align-items:center;gap:16px;">
+    <button class="nav-btn" id="btn-prev-step">‹ Back</button>
+    <div class="step-indicator">
+      <span class="big" id="ind-phase">Phase I</span>
+      <span id="ind-step">Step 1 of 3</span>
+    </div>
+    <button class="nav-btn primary" id="btn-next-step">Next Step ›</button>
+  </div>
+  <button class="nav-btn" id="btn-next-phase">Next →</button>
+</div>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+
+// ── SVG element factories ─────────────────────────────────────────────────────
+
+function svgEl(tag, attrs, layer) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  e.dataset.layer = layer || 'units';
+  e.classList.add('geo-elem');
+  return e;
+}
+
+function unit(x, y, w, h, fill, stroke) {
+  return svgEl('rect', { x, y, width: w, height: h, fill, stroke: stroke || fill,
+    'stroke-width': 1.5, rx: 2 });
+}
+
+function poly(pts, fill, stroke, layer) {
+  return svgEl('polygon', {
+    points: pts.map(p => p.join(',')).join(' '),
+    fill, stroke: stroke || fill, 'stroke-width': 1.5
+  }, layer || 'units');
+}
+
+function arrow(x1, y1, x2, y2, markerId, dashed) {
+  const e = svgEl('line', { x1, y1, x2, y2,
+    stroke: { 'arr-rom': '#8b1a1a', 'arr-cart': '#1a2a6b', 'arr-afr': '#5a2a7a', 'arr-gray': '#666' }[markerId] || '#333',
+    'stroke-width': 2.5, 'stroke-linecap': 'round',
+    'marker-end': `url(#${markerId})` }, 'arrows');
+  if (dashed) e.setAttribute('stroke-dasharray', '6 3');
+  return e;
+}
+
+function curveArrow(d, markerId) {
+  const color = { 'arr-rom': '#8b1a1a', 'arr-cart': '#1a2a6b', 'arr-afr': '#5a2a7a', 'arr-gray': '#666' }[markerId] || '#333';
+  return svgEl('path', { d, stroke: color, 'stroke-width': 2.5,
+    fill: 'none', 'stroke-linecap': 'round', 'marker-end': `url(#${markerId})` }, 'arrows');
+}
+
+function txt(x, y, text, opts) {
+  const { size=11, fill='#2c1810', italic=false, bold=false, anchor='middle', layer='labels' } = opts || {};
+  const e = document.createElementNS(NS, 'text');
+  e.setAttribute('x', x); e.setAttribute('y', y);
+  e.setAttribute('text-anchor', anchor);
+  e.setAttribute('font-family', 'Georgia, serif');
+  e.setAttribute('font-size', size);
+  e.setAttribute('fill', fill);
+  if (italic) e.setAttribute('font-style', 'italic');
+  if (bold) e.setAttribute('font-weight', 'bold');
+  e.dataset.layer = layer;
+  e.classList.add('geo-elem');
+  e.textContent = text;
+  return e;
+}
+
+function unitLabel(x, y, text, size) {
+  return txt(x, y, text, { size: size || 8, fill: '#f0e8d0', layer: 'labels' });
+}
+
+function highlight(x, y, w, h, color) {
+  return svgEl('rect', { x, y, width: w, height: h, fill: color || 'rgba(255,200,0,0.2)', stroke: 'none' }, 'bg');
+}
+
+function note(x, y, text, size, italic) {
+  return txt(x, y, text, { size: size || 11, fill: '#3a1808', italic: italic !== false, layer: 'notes' });
+}
+
+function sourceLine(x, y, text) {
+  return txt(x, y, text, { size: 10, fill: '#5a3020', italic: true, layer: 'notes' });
+}
+
+// ── Colors ────────────────────────────────────────────────────────────────────
+
+const C = {
+  ROM:  '#c0392b',  // Roman legions
+  ALLY: '#c47a2a',  // Roman allied
+  IBGAL:'#4a6aab',  // Iberian & Gallic (Carthaginian center)
+  AFR:  '#5a2a7a',  // African veterans
+  HAS:  '#1a2a6b',  // Hasdrubal's heavy cavalry
+  NUM:  '#2a7a5a',  // Numidian cavalry
+  GRAY: '#888888',  // Routed / destroyed
+};
+
+// ── Reusable unit groups (return arrays of elements) ──────────────────────────
+
+// Deployment y-positions
+const DY = {
+  CART_BACK:  145,   // back edge of Carthaginian infantry
+  CART_FRONT: 170,   // wing front edge; center bulges to 200
+  CART_CTR:   200,   // tip of Iberian/Gallic convex bulge
+  CART_CAV:   165,   // cavalry top
+  ROM_TOP:    298,   // Roman infantry top edge
+  ROM_CAV:    293,   // Roman cavalry top edge
+};
+
+function g_hasCav(y) {
+  y = y || DY.CART_CAV;
+  return [
+    unit(35, y, 55, 30, C.HAS, '#0a1a4b'),
+    unitLabel(62, y + 16, 'HASDRUBAL'),
+  ];
+}
+
+function g_numCav(y) {
+  y = y || DY.CART_CAV;
+  return [
+    unit(510, y, 55, 30, C.NUM, '#1a5a3a'),
+    unitLabel(537, y + 16, 'NUMIDIANS'),
+  ];
+}
+
+function g_afrLeft(y) {
+  y = y || DY.CART_BACK;
+  return [
+    unit(115, y, 50, 30, C.AFR, '#3a1a5a'),
+    unitLabel(140, y + 16, 'AFRICANS'),
+  ];
+}
+
+function g_afrRight(y) {
+  y = y || DY.CART_BACK;
+  return [
+    unit(435, y, 50, 30, C.AFR, '#3a1a5a'),
+    unitLabel(460, y + 16, 'AFRICANS'),
+  ];
+}
+
+// Convex (bulging toward Romans) Iberian/Gallic center
+function g_cartCenterConvex() {
+  return [
+    poly([[165,DY.CART_BACK],[435,DY.CART_BACK],
+          [435,DY.CART_FRONT],[390,183],[345,193],
+          [300,DY.CART_CTR],[255,193],[210,183],[165,DY.CART_FRONT]], C.IBGAL, '#1a2a6b'),
+    unitLabel(300, 168, 'IBERIAN & GALLIC INFANTRY', 8.5),
+  ];
+}
+
+// Flat (retreated) — concave from Roman perspective
+function g_cartCenterFlat(yTop) {
+  yTop = yTop || 145;
+  return [
+    unit(165, yTop, 270, 28, C.IBGAL, '#1a2a6b'),
+    unitLabel(300, yTop + 14, 'IBERIAN & GALLIC INFANTRY', 8.5),
+  ];
+}
+
+function g_romCav(y) {
+  y = y || DY.ROM_CAV;
+  return [
+    unit(35, y, 55, 32, C.ROM, '#8b1010'),
+    unitLabel(62, y + 16, 'ROM. CAV.'),
+  ];
+}
+
+function g_romLeg(y, w, label) {
+  y = y || DY.ROM_TOP;
+  w = w || 280;
+  const x = 300 - w / 2;
+  return [
+    unit(x, y, w, 45, C.ROM, '#8b1010'),
+    unitLabel(300, y + 23, label || 'ROMAN LEGIONS'),
+  ];
+}
+
+function g_allyLeg(y) {
+  y = y || DY.ROM_TOP;
+  return [
+    unit(410, y, 90, 40, C.ALLY, '#8b4a10'),
+    unitLabel(455, y + 20, 'ALLIED LEG.'),
+  ];
+}
+
+function g_allyCav(y) {
+  y = y || DY.ROM_CAV;
+  return [
+    unit(510, y, 55, 32, C.ALLY, '#8b4a10'),
+    unitLabel(537, y + 16, 'ALLIED CAV.'),
+  ];
+}
+
+function g_routedUnit(x, y, w, h, label) {
+  return [
+    unit(x, y, w, h, C.GRAY, '#444'),
+    unitLabel(x + w/2, y + h/2 + 4, label || 'ROUTED', 8),
+  ];
+}
+
+// ── Static terrain ────────────────────────────────────────────────────────────
+
+function drawTerrain() {
+  const g = document.getElementById('static-layer');
+
+  // Plain
+  const plain = document.createElementNS(NS, 'rect');
+  plain.setAttribute('x', 0); plain.setAttribute('y', 0);
+  plain.setAttribute('width', 600); plain.setAttribute('height', 450);
+  plain.setAttribute('fill', '#e0cea0');
+  g.appendChild(plain);
+
+  // Subtle grid
+  for (let x = 0; x <= 600; x += 60) {
+    const l = document.createElementNS(NS, 'line');
+    l.setAttribute('x1', x); l.setAttribute('y1', 0);
+    l.setAttribute('x2', x); l.setAttribute('y2', 450);
+    l.setAttribute('stroke', 'rgba(139,94,60,0.07)');
+    l.setAttribute('stroke-width', 1);
+    g.appendChild(l);
+  }
+  for (let y = 0; y <= 450; y += 60) {
+    const l = document.createElementNS(NS, 'line');
+    l.setAttribute('x1', 0); l.setAttribute('y1', y);
+    l.setAttribute('x2', 600); l.setAttribute('y2', y);
+    l.setAttribute('stroke', 'rgba(139,94,60,0.07)');
+    l.setAttribute('stroke-width', 1);
+    g.appendChild(l);
+  }
+
+  // River
+  const river = document.createElementNS(NS, 'rect');
+  river.setAttribute('x', 0); river.setAttribute('y', 0);
+  river.setAttribute('width', 600); river.setAttribute('height', 44);
+  river.setAttribute('fill', '#4a7aa8');
+  g.appendChild(river);
+
+  for (let i = 0; i < 4; i++) {
+    const rip = document.createElementNS(NS, 'path');
+    const y = 9 + i * 8;
+    rip.setAttribute('d', `M 30 ${y} Q 180 ${y+4} 300 ${y} Q 430 ${y-4} 570 ${y}`);
+    rip.setAttribute('stroke', 'rgba(255,255,255,0.28)');
+    rip.setAttribute('stroke-width', 1.2);
+    rip.setAttribute('fill', 'none');
+    g.appendChild(rip);
+  }
+
+  const rlabel = document.createElementNS(NS, 'text');
+  rlabel.setAttribute('x', 300); rlabel.setAttribute('y', 27);
+  rlabel.setAttribute('text-anchor', 'middle');
+  rlabel.setAttribute('font-family', 'Georgia, serif');
+  rlabel.setAttribute('font-style', 'italic');
+  rlabel.setAttribute('font-size', 13);
+  rlabel.setAttribute('fill', 'rgba(255,255,255,0.82)');
+  rlabel.textContent = 'Aufidus River';
+  g.appendChild(rlabel);
+
+  // North indicator
+  const ng = document.createElementNS(NS, 'g');
+  ng.setAttribute('transform', 'translate(560, 415)');
+  const narr = document.createElementNS(NS, 'path');
+  narr.setAttribute('d', 'M 0 -2 L -5 16 L 0 11 L 5 16 Z');
+  narr.setAttribute('fill', '#2c1810');
+  ng.appendChild(narr);
+  const ntxt = document.createElementNS(NS, 'text');
+  ntxt.setAttribute('x', 0); ntxt.setAttribute('y', -7);
+  ntxt.setAttribute('text-anchor', 'middle');
+  ntxt.setAttribute('font-family', 'Georgia, serif');
+  ntxt.setAttribute('font-size', 12);
+  ntxt.setAttribute('font-weight', 'bold');
+  ntxt.setAttribute('fill', '#2c1810');
+  ntxt.textContent = 'N';
+  ng.appendChild(ntxt);
+  g.appendChild(ng);
+
+  // Scale bar
+  const sb = document.createElementNS(NS, 'rect');
+  sb.setAttribute('x', 16); sb.setAttribute('y', 430);
+  sb.setAttribute('width', 80); sb.setAttribute('height', 5);
+  sb.setAttribute('fill', '#2c1810');
+  g.appendChild(sb);
+  const slabel = document.createElementNS(NS, 'text');
+  slabel.setAttribute('x', 56); slabel.setAttribute('y', 445);
+  slabel.setAttribute('text-anchor', 'middle');
+  slabel.setAttribute('font-family', 'Georgia, serif');
+  slabel.setAttribute('font-size', 9);
+  slabel.setAttribute('fill', '#5a3020');
+  slabel.textContent = '≈ 1 km';
+  g.appendChild(slabel);
+}
+
+// ── Phase definitions ─────────────────────────────────────────────────────────
+
+const PHASES = [];
+
+// ── Phase I: Armies Deploy ────────────────────────────────────────────────────
+PHASES.push({
+  num: 'Phase I', short: 'Armies Deploy',
+  title: 'The Armies Deploy',
+  quote: 'Rome fields roughly 86,000 men — the largest Roman army assembled to this point. Hannibal has about 50,000. The Romans mass their legions unusually deep, betting they can simply push through.',
+  steps: [
+    {
+      caption: 'The Aufidus River anchors the north flank, constraining the Roman right. The plain is flat, open — perfect for cavalry.',
+      draw: [
+        txt(300, 62, '← Aufidus River constrains this flank', { size: 9, fill: 'rgba(255,255,255,0.85)', italic: true, layer: 'notes' }),
+      ]
+    },
+    {
+      caption: 'Carthaginian army deploys: Hasdrubal\'s heavy cavalry on the left (near the river), Numidians on the right. In the center, the Iberian and Gallic infantry form a deliberate convex bulge toward the Romans. African veterans hold the flanks of the infantry line.',
+      draw: [
+        ...g_hasCav(),
+        ...g_afrLeft(),
+        ...g_cartCenterConvex(),
+        ...g_afrRight(),
+        ...g_numCav(),
+        txt(300, 136, 'CARTHAGINIAN ARMY  (~50,000)', { size: 10, fill: '#1a2a6b', bold: true, layer: 'labels' }),
+        txt(300, 124, 'Hannibal Barca, commanding', { size: 9, fill: '#1a2a6b', italic: true, layer: 'labels' }),
+      ]
+    },
+    {
+      caption: 'Roman army deploys: Roman citizen cavalry on the right wing (hemmed in by the river), Allied cavalry on the left. The legions mass in the center — deeper than normal Roman formation.',
+      draw: [
+        ...g_romCav(),
+        ...g_romLeg(),
+        ...g_allyLeg(),
+        ...g_allyCav(),
+        txt(300, 378, 'ROMAN ARMY  (~86,000)', { size: 10, fill: '#8b1a1a', bold: true, layer: 'labels' }),
+        txt(300, 390, 'Consuls Varro & Paullus', { size: 9, fill: '#8b1a1a', italic: true, layer: 'labels' }),
+      ]
+    },
+  ]
+});
+
+// ── Phase II: The Trap ────────────────────────────────────────────────────────
+PHASES.push({
+  num: 'Phase II', short: "Hannibal's Trap",
+  title: "Hannibal's Trap",
+  quote: 'The convex center is not bravado — it is bait. Hannibal places his least reliable troops there, knowing they will be pushed back. His African veterans wait on the wings, untouched.',
+  steps: [
+    {
+      caption: 'The Iberian and Gallic infantry bulge forward. To Roman eyes this looks like aggression. In fact, Hannibal is inviting the legions to attack exactly here.',
+      draw: [
+        ...g_hasCav(),
+        ...g_afrLeft(),
+        ...g_cartCenterConvex(),
+        ...g_afrRight(),
+        ...g_numCav(),
+        ...g_romCav(),
+        ...g_romLeg(),
+        ...g_allyLeg(),
+        ...g_allyCav(),
+        highlight(165, 143, 270, 60, 'rgba(255,210,0,0.2)'),
+        note(300, 215, '← the bait →', 11),
+      ]
+    },
+    {
+      caption: 'The African veterans — Hannibal\'s best soldiers — hold back on both wings, patiently waiting. The Romans cannot see what this means.',
+      draw: [
+        highlight(113, 143, 54, 34, 'rgba(90,42,122,0.28)'),
+        highlight(433, 143, 54, 34, 'rgba(90,42,122,0.28)'),
+        txt(140, 140, '★ WAITING', { size: 9, fill: '#5a2a7a', italic: true, layer: 'notes' }),
+        txt(460, 140, 'WAITING ★', { size: 9, fill: '#5a2a7a', italic: true, layer: 'notes' }),
+        note(300, 420, '"The trap is set."', 12),
+      ]
+    },
+  ]
+});
+
+// ── Phase III: Battle Joined ──────────────────────────────────────────────────
+PHASES.push({
+  num: 'Phase III', short: 'Battle Is Joined',
+  title: 'Battle Is Joined',
+  quote: '"The Romans advanced with a shout and the battle was joined on both sides." — Polybius',
+  steps: [
+    {
+      caption: 'The Roman legions surge forward into the Carthaginian center. The consuls expect to break through quickly.',
+      draw: [
+        ...g_hasCav(),
+        ...g_afrLeft(),
+        ...g_cartCenterConvex(),
+        ...g_afrRight(),
+        ...g_numCav(),
+        ...g_romCav(),
+        ...g_romLeg(),
+        ...g_allyLeg(),
+        ...g_allyCav(),
+        arrow(240, 298, 240, 250, 'arr-rom'),
+        arrow(300, 298, 300, 244, 'arr-rom'),
+        arrow(360, 298, 360, 250, 'arr-rom'),
+      ]
+    },
+    {
+      caption: 'The cavalry engagements begin simultaneously on both flanks. Hasdrubal\'s heavy cavalry crashes into the outnumbered Roman horse near the river.',
+      draw: [
+        arrow(62, 165, 62, 210, 'arr-cart'),
+        arrow(62, 225, 62, 265, 'arr-rom'),
+        txt(95, 248, '⚔', { size: 18, fill: '#8b1a1a', layer: 'notes' }),
+        arrow(537, 195, 537, 245, 'arr-cart'),
+        txt(500, 270, '⚔', { size: 18, fill: '#2a7a5a', layer: 'notes' }),
+      ]
+    },
+  ]
+});
+
+// ── Phase IV: The Center Bends ────────────────────────────────────────────────
+PHASES.push({
+  num: 'Phase IV', short: 'Center Bends',
+  title: 'The Center Bends',
+  quote: 'The Carthaginian center gives ground — slowly, deliberately. Romans read this as panic and push harder, packing ever tighter. The convex bulge inverts into a pocket.',
+  steps: [
+    {
+      caption: 'The Iberian and Gallic infantry retreat northward. The convex line flattens, then bends concave. Romans interpret this as victory and press in harder.',
+      draw: [
+        ...g_hasCav(165),
+        ...g_afrLeft(148),
+        ...g_cartCenterFlat(148),
+        ...g_afrRight(148),
+        ...g_numCav(165),
+        ...g_romCav(258),
+        ...g_romLeg(265, 260, 'ROMAN LEGIONS'),
+        ...g_allyLeg(265),
+        ...g_allyCav(258),
+        arrow(300, 263, 300, 228, 'arr-rom'),
+        note(300, 215, '← Romans pouring in →', 10),
+      ]
+    },
+    {
+      caption: 'As Romans advance, they compress. Men behind push forward; those in front have no room to swing their swords. The pocket deepens.',
+      draw: [
+        highlight(170, 262, 220, 48, 'rgba(139,26,26,0.15)'),
+        note(280, 252, '← too compressed to fight →', 9),
+        note(300, 422, '"They could not turn to face the enemy on any side." — Polybius', 9),
+      ]
+    },
+    {
+      caption: 'The line is now concave — a pocket facing south, wide open at the Roman flanks. The African veterans are still fresh, still waiting.',
+      draw: [
+        txt(140, 138, '★', { size: 16, fill: '#5a2a7a', layer: 'notes' }),
+        txt(460, 138, '★', { size: 16, fill: '#5a2a7a', layer: 'notes' }),
+        note(300, 135, '← Africans still waiting →', 9, false),
+      ]
+    },
+  ]
+});
+
+// ── Phase V: Cavalry Decides ──────────────────────────────────────────────────
+PHASES.push({
+  num: 'Phase V', short: 'Cavalry Decides',
+  title: 'The Cavalry Battle',
+  quote: 'Hasdrubal\'s veterans destroy the Roman cavalry in a fierce melee — unusual for antiquity, where cavalry usually broke off early. He then makes a fateful decision: do not pursue the fleeing Romans.',
+  steps: [
+    {
+      caption: 'Hasdrubal\'s cavalry routs the Roman horse on the right. The Roman right flank is completely open. On the left, Numidians keep the Allied cavalry locked in combat.',
+      draw: [
+        ...g_hasCav(200),
+        ...g_afrLeft(148),
+        ...g_cartCenterFlat(148),
+        ...g_afrRight(148),
+        ...g_numCav(165),
+        ...g_routedUnit(35, 258, 55, 32, 'ROUTED'),
+        ...g_romLeg(265, 260, 'ROMAN LEGIONS'),
+        ...g_allyLeg(265),
+        ...g_allyCav(258),
+        arrow(35, 255, 35, 220, 'arr-gray', true),
+        txt(88, 240, '✗ Roman cav. routed', { size: 9, fill: '#8b1a1a', italic: true, layer: 'notes', anchor: 'start' }),
+        txt(480, 268, '⚔ pinned', { size: 9, fill: '#2a7a5a', italic: true, layer: 'notes' }),
+      ]
+    },
+    {
+      caption: 'Rather than chasing the fleeing Romans, Hasdrubal wheels his cavalry and rides behind the entire Roman battle line.',
+      draw: [
+        curveArrow('M 62 230 Q 50 395 180 420 Q 300 435 430 420 Q 520 408 537 360', 'arr-cart'),
+        note(295, 438, '← Hasdrubal sweeps around the Roman rear →', 10),
+      ]
+    },
+  ]
+});
+
+// ── Phase VI: The Wings Close ─────────────────────────────────────────────────
+PHASES.push({
+  num: 'Phase VI', short: 'Wings Close',
+  title: 'The African Wings Close',
+  quote: 'Hannibal gives the signal. The African veterans — who have not thrown a single spear — wheel inward. They pivot 90 degrees on each side simultaneously, like two doors closing.',
+  steps: [
+    {
+      caption: 'The African veterans on both wings wheel inward, striking the exposed Roman flanks. Romans, packed and facing north, cannot react to a threat coming from east and west.',
+      draw: [
+        ...g_hasCav(335),
+        ...g_afrLeft(148),
+        unit(115, 265, 50, 45, C.AFR, '#3a1a5a'),
+        unitLabel(140, 289, 'AFRICANS'),
+        ...g_cartCenterFlat(148),
+        unit(435, 265, 50, 45, C.AFR, '#3a1a5a'),
+        unitLabel(460, 289, 'AFRICANS'),
+        ...g_afrRight(148),
+        ...g_numCav(165),
+        ...g_routedUnit(35, 258, 55, 32, 'ROUTED'),
+        ...g_romLeg(265, 220, 'ROMAN LEGIONS'),
+        ...g_allyLeg(265),
+        ...g_allyCav(258),
+        arrow(155, 280, 190, 280, 'arr-afr'),
+        arrow(465, 280, 430, 280, 'arr-afr'),
+        note(300, 418, '← Africans strike both flanks simultaneously →', 10),
+      ]
+    },
+    {
+      caption: 'Romans are now attacked on three sides — north, east, and west. They cannot form a defensive front in any direction.',
+      draw: [
+        highlight(115, 262, 375, 50, 'rgba(90,42,122,0.12)'),
+        note(300, 255, '← Romans struck on 3 sides →', 9),
+      ]
+    },
+  ]
+});
+
+// ── Phase VII: The Trap Snaps Shut ────────────────────────────────────────────
+PHASES.push({
+  num: 'Phase VII', short: 'Trap Closes',
+  title: 'The Trap Snaps Shut',
+  quote: '"Now at last Hannibal had arranged his whole force in a circle around them, and the Romans, hard-pressed on every side, were cut down." — Polybius',
+  steps: [
+    {
+      caption: 'Hasdrubal\'s cavalry arrives at the Allied cavalry from the rear. The Allied horse, already engaged with Numidians, is crushed and flees the field.',
+      draw: [
+        ...g_afrLeft(148),
+        ...g_cartCenterFlat(148),
+        ...g_afrRight(148),
+        ...g_numCav(165),
+        unit(115, 265, 50, 45, C.AFR, '#3a1a5a'), unitLabel(140, 289, 'AFRICANS'),
+        unit(435, 265, 50, 45, C.AFR, '#3a1a5a'), unitLabel(460, 289, 'AFRICANS'),
+        ...g_routedUnit(35, 258, 55, 32, 'ROUTED'),
+        ...g_romLeg(265, 220, 'ROMAN LEGIONS'),
+        ...g_allyLeg(265),
+        unit(510, 345, 55, 32, C.HAS, '#0a1a4b'), unitLabel(537, 361, 'HASDRUBAL'),
+        arrow(537, 345, 537, 302, 'arr-cart'),
+        ...g_routedUnit(510, 258, 55, 32, 'ROUTED'),
+        txt(480, 252, '✗ Allied cav. broken', { size: 9, fill: '#c47a2a', italic: true, layer: 'notes' }),
+      ]
+    },
+    {
+      caption: 'Hasdrubal closes the final gap to the south. The Roman army is completely encircled. All escape routes are cut.',
+      draw: [
+        unit(160, 350, 280, 28, C.HAS, '#0a1a4b'),
+        unitLabel(300, 364, 'HASDRUBAL CLOSES THE REAR'),
+        note(300, 405, 'Complete encirclement. ~86,000 men. No way out.', 11),
+      ]
+    },
+  ]
+});
+
+// ── Phase VIII: Annihilation ──────────────────────────────────────────────────
+PHASES.push({
+  num: 'Phase VIII', short: 'Annihilation',
+  title: 'Annihilation',
+  quote: '"In their compressed mass they could only die where they stood." — Polybius',
+  steps: [
+    {
+      caption: 'The Carthaginians close inward from all sides. The Romans, unable to maneuver or even raise their weapons, are cut down methodically over several hours.',
+      draw: [
+        unit(115, 265, 50, 45, C.AFR, '#3a1a5a'), unitLabel(140, 289, 'AFRICANS'),
+        unit(435, 265, 50, 45, C.AFR, '#3a1a5a'), unitLabel(460, 289, 'AFRICANS'),
+        unit(160, 350, 280, 28, C.HAS, '#0a1a4b'), unitLabel(300, 364, 'HASDRUBAL'),
+        unit(35, 168, 55, 30, C.HAS, '#0a1a4b'), unitLabel(62, 183, 'HASDRUBAL'),
+        unit(115, 148, 50, 30, C.AFR, '#3a1a5a'), unitLabel(140, 163, 'AFRICANS'),
+        unit(165, 148, 270, 28, C.IBGAL, '#1a2a6b'), unitLabel(300, 162, 'IBERIAN & GALLIC'),
+        unit(435, 148, 50, 30, C.AFR, '#3a1a5a'), unitLabel(460, 163, 'AFRICANS'),
+        unit(510, 168, 55, 30, C.NUM, '#1a5a3a'), unitLabel(537, 183, 'NUMIDIANS'),
+        // Compressed Roman mass in center — shown darker, smaller
+        unit(160, 265, 280, 80, 'rgba(160,30,30,0.75)', '#8b1010'),
+        unitLabel(300, 305, 'ROMAN ARMY — ENCIRCLED', 9),
+        arrow(300, 175, 300, 260, 'arr-cart'),
+        arrow(160, 305, 215, 305, 'arr-afr'),
+        arrow(440, 305, 385, 305, 'arr-afr'),
+        arrow(300, 348, 300, 350, 'arr-cart'),
+      ]
+    },
+    {
+      caption: 'By nightfall, between 50,000 and 70,000 Romans lie dead. Fewer than 4,000 escape. It remains the single largest one-day loss in Roman history.',
+      draw: [
+        note(300, 404, '50,000 – 70,000 Romans killed in a single afternoon.', 11),
+        note(300, 420, 'The model for every "battle of annihilation" since.', 10),
+        note(300, 436, 'Studied at every major military academy to this day.', 10),
+      ]
+    },
+  ]
+});
+
+// ── Engine ────────────────────────────────────────────────────────────────────
+
+const allSteps = [];
+for (let pi = 0; pi < PHASES.length; pi++) {
+  for (let si = 0; si < PHASES[pi].steps.length; si++) {
+    allSteps.push({ pi, si });
+  }
+}
+
+let cur = 0;
+
+function layerEl(name) { return document.getElementById('layer-' + name); }
+
+function clearLayers() {
+  for (const name of ['bg','units','arrows','labels','notes']) {
+    const l = layerEl(name);
+    while (l.firstChild) l.removeChild(l.firstChild);
+  }
+}
+
+function render(flatIdx) {
+  clearLayers();
+  const { pi, si } = allSteps[flatIdx];
+  const phase = PHASES[pi];
+  const layers = {};
+  for (const name of ['bg','units','arrows','labels','notes']) layers[name] = layerEl(name);
+
+  for (let s = 0; s <= si; s++) {
+    const isCurrent = s === si;
+    for (const elem of phase.steps[s].draw) {
+      const ln = elem.dataset.layer || 'units';
+      layers[ln].appendChild(elem);
+      if (isCurrent) {
+        requestAnimationFrame(() => elem.classList.add('show'));
+      } else {
+        elem.style.opacity = '1';
+        elem.classList.add('show');
+      }
+    }
+  }
+}
+
+function updateUI() {
+  const { pi, si } = allSteps[cur];
+  const phase = PHASES[pi];
+
+  document.getElementById('phase-label').textContent = phase.num;
+  document.getElementById('phase-title').textContent = phase.title;
+  document.getElementById('phase-quote').textContent = phase.quote;
+  document.getElementById('ind-phase').textContent = phase.num;
+  document.getElementById('ind-step').textContent = `Step ${si + 1} of ${phase.steps.length}`;
+
+  const list = document.getElementById('steps-list');
+  list.innerHTML = '';
+  phase.steps.forEach((step, i) => {
+    const div = document.createElement('div');
+    div.className = 'step-entry' + (i < si ? ' revealed' : i === si ? ' current' : '');
+    const num = document.createElement('div');
+    num.className = 'step-num';
+    num.textContent = i + 1;
+    const text = document.createElement('div');
+    text.className = 'step-text';
+    text.textContent = step.caption;
+    div.appendChild(num);
+    div.appendChild(text);
+    list.appendChild(div);
+    if (i === si) setTimeout(() => div.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+  });
+
+  document.querySelectorAll('.phase-item').forEach((el, i) => el.classList.toggle('active', i === pi));
+
+  document.getElementById('btn-prev-step').disabled = cur === 0;
+  document.getElementById('btn-next-step').disabled = cur === allSteps.length - 1;
+  document.getElementById('btn-prev-phase').disabled = pi === 0;
+  document.getElementById('btn-next-phase').disabled = pi === PHASES.length - 1;
+}
+
+function goTo(flatIdx) {
+  if (flatIdx < 0 || flatIdx >= allSteps.length) return;
+  cur = flatIdx;
+  render(cur);
+  updateUI();
+}
+
+function goToPhase(pi) {
+  const idx = allSteps.findIndex(s => s.pi === pi);
+  if (idx >= 0) goTo(idx);
+}
+
+// ── Sidebar ───────────────────────────────────────────────────────────────────
+
+PHASES.forEach((phase, i) => {
+  const div = document.createElement('div');
+  div.className = 'phase-item';
+  div.innerHTML = `<span class="phase-num">${phase.num}</span><span class="phase-short">${phase.short}</span>`;
+  div.addEventListener('click', () => goToPhase(i));
+  document.getElementById('phase-list').appendChild(div);
+});
+
+// ── Controls ──────────────────────────────────────────────────────────────────
+
+document.getElementById('btn-next-step').addEventListener('click', () => goTo(cur + 1));
+document.getElementById('btn-prev-step').addEventListener('click', () => goTo(cur - 1));
+document.getElementById('btn-next-phase').addEventListener('click', () => {
+  const next = allSteps[cur].pi + 1;
+  if (next < PHASES.length) goToPhase(next);
+});
+document.getElementById('btn-prev-phase').addEventListener('click', () => {
+  const prev = allSteps[cur].pi - 1;
+  if (prev >= 0) goToPhase(prev);
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goTo(cur + 1); }
+  if (e.key === 'ArrowLeft')  { e.preventDefault(); goTo(cur - 1); }
+});
+
+// ── Pan & Zoom ────────────────────────────────────────────────────────────────
+
+{
+  const area = document.getElementById('canvas-area');
+  const svg  = document.getElementById('battle-svg');
+  const BASE = [0, 0, 600, 450];
+  let vb = [...BASE], panning = false, px = 0, py = 0;
+
+  function setVB() { svg.setAttribute('viewBox', vb.join(' ')); }
+
+  area.addEventListener('wheel', e => {
+    e.preventDefault();
+    const r = area.getBoundingClientRect();
+    const mx = (e.clientX - r.left) / r.width;
+    const my = (e.clientY - r.top)  / r.height;
+    const f = e.deltaY > 0 ? 1.1 : 0.9;
+    vb[0] += (vb[2] - vb[2]*f) * mx;
+    vb[1] += (vb[3] - vb[3]*f) * my;
+    vb[2] *= f; vb[3] *= f;
+    setVB();
+  }, { passive: false });
+
+  area.addEventListener('mousedown', e => { panning = true; px = e.clientX; py = e.clientY; area.classList.add('panning'); });
+  window.addEventListener('mouseup',   () => { panning = false; area.classList.remove('panning'); });
+  window.addEventListener('mousemove', e => {
+    if (!panning) return;
+    const r = area.getBoundingClientRect();
+    vb[0] -= (e.clientX - px) / r.width  * vb[2];
+    vb[1] -= (e.clientY - py) / r.height * vb[3];
+    px = e.clientX; py = e.clientY;
+    setVB();
+  });
+  area.addEventListener('dblclick', () => { vb = [...BASE]; setVB(); });
+}
+
+// ── Boot ──────────────────────────────────────────────────────────────────────
+
+drawTerrain();
+goTo(0);
+</script>
+</body>
+</html>
